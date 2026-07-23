@@ -1,0 +1,513 @@
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+
+    <div class="logo">
+
+        <h2>EZPAY</h2>
+
+    </div>
+
+
+    <ul>
+
+        <li routerLink="/user-dashboard">🏠 Home</li>
+
+        <li routerLink="/payments">💰 Payments</li>
+
+        <li routerLink="/transactions">📜 Transactions</li>
+
+        <li routerLink="/profile">👤 Profile</li>
+
+        <li routerLink="/bill">📜 Bill Service</li>
+
+
+    </ul>
+
+
+    <!-- ✅ FIXED CLICK EVENT -->
+
+    <button class="logout-btn" (click)="logout()">
+
+        Logout
+
+    </button>
+
+
+</div>
+
+
+<!-- TOP NAVBAR -->
+
+<div class="top-navbar">
+
+
+    <div class="nav-left">
+
+        <h1>EZPAY</h1>
+
+
+        <div class="tagline">
+
+            <span>Secure Payment Services</span>
+
+            <span>Trusted Platform</span>
+
+            <span>100% Secure</span>
+
+        </div>
+
+    </div>
+
+    
+
+
+    <div class="nav-right">
+
+
+        <!-- NOTIFICATION ICON -->
+
+        <div class="notification-container">
+
+
+            <button class="bell-btn" (click)="toggleNotifications()">
+
+                🔔
+
+
+                <span class="notification-count"
+
+                      *ngIf="unreadNotifications.length > 0">
+
+                    {{ unreadNotifications.length }}
+
+                </span>
+
+            </button>
+
+
+            <!-- POPUP -->
+
+            <div class="notification-popup"
+
+                 *ngIf="showNotificationPopup">
+
+
+                <div class="popup-header">
+
+
+    <h3>Notifications</h3>
+
+
+    <button
+
+        class="close-notification-btn"
+
+        (click)="showNotificationPopup = false">
+
+        ×
+
+    </button>
+
+
+</div>
+ 
+
+
+                <div *ngIf="unreadNotifications.length === 0"
+
+                     class="empty-state">
+
+                    No New Notifications
+
+                </div>
+
+
+                <div class="notification-card"
+
+                     *ngFor="let notification of unreadNotifications">
+
+
+                    <div class="message">
+
+                        {{ notification.notificationMessage }}
+
+                    </div>
+
+
+                    <div class="date">
+
+                        {{ notification.createdDate | date:'dd/MM/yyyy hh:mm a' }}
+
+                    </div>
+
+
+                    <button class="read-btn"
+
+                            (click)="markAsRead(notification.notificationId)">
+
+                        Mark as Read
+
+                    </button>
+
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        <!-- PROFILE -->
+
+        <div class="profile-section" routerLink="/profile">
+
+
+            <!-- ✅ IMAGE FIX -->
+
+            <img [src]="profileImageUrl"
+
+                 (error)="onImageError($event)"
+
+                 alt="Profile">
+
+
+            <div class="profile-info">
+
+                <h4>{{ userName }}</h4>
+
+                <p>View Profile</p>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<!-- MAIN CONTENT -->
+
+<div class="main-content">
+
+
+    <!-- CREATE ACCOUNT -->
+
+    <div *ngIf="!hasAccount">
+
+
+        <div class="create-account-card">
+
+
+            <h2>Open Your EZPAY Account</h2>
+
+
+            <p>
+
+                Create your secure zero balance savings account in just a few minutes.
+
+            </p>
+
+
+            <ul>
+
+                <li>Zero Balance Account</li>
+
+                <li>Instant Activation</li>
+
+                <li>Secure Digital Payments</li>
+
+                <li>24/7 Banking</li>
+
+            </ul>
+
+
+            <button class="create-btn" (click)="openCreatePopup()">
+
+                Create Bank Account
+
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- DASHBOARD -->
+
+    <div *ngIf="hasAccount">
+
+
+        <div class="balance-card">
+
+
+            <div class="balance-top">
+
+                <h3>Available Balance</h3>
+
+                <button class="eye-btn" (click)="toggleBalance()">👁</button>
+
+            </div>
+
+
+            <h1>
+
+                {{ showBalance ? ('₹ ' + balance) : '••••••' }}
+
+            </h1>
+
+
+            <p>Account No: {{ accountNumber }}</p>
+
+
+        </div>
+
+
+        <div class="action-buttons">
+
+            <button class="payment-btn">Make Payment</button>
+
+            <button class="history-btn">Transaction History</button>
+
+        </div>
+
+
+        <div class="summary-section">
+
+
+            <div class="summary-card">
+
+                <h4>Total Transactions</h4>
+
+                <p>{{ totalTransactions }}</p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h4>Total Sent</h4>
+
+                <p>{{ totalSent }}</p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h4>Total Received</h4>
+
+                <p>{{ totalReceived }}</p>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="info-card">
+
+
+            <h3>Secure Banking with EZPAY</h3>
+
+
+            <p>
+
+                EZPAY provides secure, fast and reliable digital payment services.
+
+            </p>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<!-- POPUP -->
+
+<div *ngIf="showCreatePopup" class="popup">
+
+
+    <div class="popup-box">
+
+
+        <h2>Create Bank Account</h2>
+
+
+        <form #accountForm="ngForm"
+
+              (ngSubmit)="submitAccount()">
+
+
+            <input type="text"
+
+                   name="userName"
+
+                   placeholder="Full Name"
+
+                   [(ngModel)]="formData.userName"
+
+                   required
+
+                   pattern="^[A-Za-z ]+$"
+
+                   #name="ngModel">
+
+
+            <small *ngIf="name.invalid && name.touched">
+
+                Only alphabets allowed
+
+            </small>
+
+
+            <input type="text"
+
+                   name="adharNumber"
+
+                   placeholder="Aadhaar Number"
+
+                   [(ngModel)]="formData.adharNumber"
+
+                   required
+
+                   pattern="^[0-9]{12}$"
+
+                   maxlength="12"
+
+                   #aadhar="ngModel">
+
+
+            <small *ngIf="aadhar.invalid && aadhar.touched">
+
+                Aadhaar must be 12 digits
+
+            </small>
+
+
+            <input type="text"
+
+                   name="panNumber"
+
+                   placeholder="PAN Number"
+
+                   [(ngModel)]="formData.panNumber"
+
+                   required
+
+                   pattern="^[A-Z]{5}[0-9]{4}[A-Z]{1}$"
+
+                   #pan="ngModel">
+
+
+            <small *ngIf="pan.invalid && pan.touched">
+
+                Invalid PAN format
+
+            </small>
+
+
+            <input type="text"
+
+                   name="upiId"
+
+                   placeholder="UPI ID"
+
+                   [(ngModel)]="formData.upiId"
+
+                   required>
+
+
+            <input type="text"
+
+                   name="pin"
+
+                   placeholder="Enter PIN"
+
+                   [(ngModel)]="formData.pin"
+
+                   required
+
+                   maxlength="6"
+
+                   pattern="^[0-9]{4,6}$"
+
+                   inputmode="numeric"
+
+                   autocomplete="off"
+
+                   (keypress)="allowOnlyNumbers($event)"
+
+                   #pin="ngModel">
+
+
+            <small *ngIf="pin.invalid && pin.touched">
+
+                PIN must be 4 to 6 digits
+
+            </small>
+
+
+            <label>Profile Pic</label><br>
+
+
+            <input type="file"
+
+                   (change)="onFileSelected($event)">
+
+
+            <small *ngIf="!selectedFile">
+
+                Profile image required
+
+            </small>
+
+
+            <div class="btn-group">
+
+
+                <button type="submit"
+
+                        class="submit-btn"
+
+                        [disabled]="accountForm.invalid || !selectedFile">
+
+                    Submit
+
+                </button>
+
+
+                <button type="button"
+
+                        class="cancel-btn"
+
+                        (click)="closePopup()">
+
+                    Cancel
+
+                </button>
+
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+
+</div>
+ 

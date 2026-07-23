@@ -1,0 +1,352 @@
+<div class="sidebar">
+<div class="logo">
+<h2>EZPAY</h2>
+</div>
+<ul>
+<li routerLink="/user-dashboard">
+ 
+      🏠 Home
+</li>
+<li routerLink="/payments">
+ 
+      💰 Payments
+</li>
+<li routerLink="/transactions">
+ 
+      📜 Transactions
+</li>
+<li routerLink="/profile">
+ 
+      👤 Profile
+</li>
+<li routerLink="/bill">📜 Bill Service</li>
+
+</ul>
+<button class="logout-btn" routerLink="/login">
+ 
+    Logout
+</button>
+</div>
+ 
+<div class="main-content">
+<div class="brand-header">
+  <h1>EZPAY</h1>
+  <p>Fast, secure &amp; simple payments</p>
+</div>
+<div class="payment-container">
+<h2>Payment Method</h2>
+<div class="toggle-box">
+<div class="toggle-options">
+<button
+ 
+        class="toggle-option"
+ 
+        [class.active]="selectedMethod === 'upi'"
+ 
+        (click)="selectMethod('upi')"
+ 
+        type="button">
+<span class="icon">📱</span>
+<span>UPI Transfer</span>
+</button>
+<button
+ 
+        class="toggle-option"
+ 
+        [class.active]="selectedMethod === 'bank'"
+ 
+        (click)="selectMethod('bank')"
+ 
+        type="button">
+<span class="icon">🏦</span>
+<span>Bank Transfer</span>
+</button>
+</div>
+<div class="toggle-slider" [class.left]="selectedMethod === 'upi'"></div>
+</div>
+<div class="form-container">
+<div *ngIf="selectedMethod === 'upi'" class="form-box upi-form">
+<h3>UPI Details</h3>
+      <div class="form-group">
+        <label for="upiId">UPI ID</label>
+        <input
+ 
+          id="upiId"
+ 
+          type="text"
+ 
+          placeholder="e.g. user@upi"
+ 
+          [(ngModel)]="upiDetails.upiId"
+          [class.invalid]="upiError"
+ 
+          (input)="validateUpi()"
+          (blur)="validateUpi()"
+ 
+          autocomplete="off" />
+        <div class="error-msg" *ngIf="upiError">{{ upiError }}</div>
+      </div>
+<div class="form-group">
+<label for="upiAmount">Amount (₹)</label>
+<input
+ 
+          id="upiAmount"
+ 
+          type="number"
+ 
+          placeholder="0.00"
+ 
+          [(ngModel)]="upiDetails.amount"
+ 
+          min="0"
+ 
+          step="0.01" />
+</div>
+      <button
+
+    class="pay-btn"
+
+    type="button"
+
+    [disabled]="!isUpiFormValid()"
+
+    (click)="openUpiPinPopup()">
+
+    Pay with UPI
+
+</button>
+ 
+</div>
+<div *ngIf="selectedMethod === 'bank'" class="form-box bank-form">
+      <h3>Bank Transfer Details</h3>
+      <div class="form-group">
+        <label for="accountNumber">Account Number</label>
+        <input
+
+  id="accountNumber"
+
+  type="text"
+
+  inputmode="numeric"
+
+  maxlength="12"
+
+  placeholder="12 digit account number"
+
+  [(ngModel)]="bankDetails.accountNumber"
+
+  [class.invalid]="accountNumberError"
+
+  (input)="onAccountInput()"
+
+  (blur)="validateAccountNumber()"
+
+  autocomplete="off" />
+ 
+        <div class="error-msg" *ngIf="accountNumberError">{{ accountNumberError }}</div>
+      </div>
+      <div class="form-group">
+        <label for="ifscCode">IFSC Code</label>
+        <input
+          id="ifscCode"
+          type="text"
+          maxlength="12"
+          placeholder="e.g. EZPAYN001234"
+          [(ngModel)]="bankDetails.ifscCode"
+          [class.invalid]="ifscError"
+          (input)="validateIfsc()"
+          (blur)="validateIfsc()"
+          autocomplete="off" />
+        <div class="error-msg" *ngIf="ifscError">{{ ifscError }}</div>
+      </div>
+<div class="form-group">
+<label for="bankAmount">Amount (₹)</label>
+<input
+ 
+          id="bankAmount"
+ 
+          type="number"
+ 
+          placeholder="0.00"
+ 
+          [(ngModel)]="bankDetails.amount"
+ 
+          min="0"
+ 
+          step="0.01" />
+</div>
+   <button
+
+    class="pay-btn bank-btn"
+
+    type="button"
+
+    [disabled]="!isBankFormValid()"
+
+    (click)="openBankPinPopup()">
+
+    Pay via Bank Transfer
+
+</button>
+ 
+</div>
+</div>
+</div>
+</div>
+
+<div *ngIf="showPinPopup" class="upi-popup-overlay">
+
+  <div class="upi-popup">
+
+
+    <h2>🔒 EZPAY Secure Payment</h2>
+
+
+    <p>
+
+      Enter your 6 Digit UPI PIN to complete the transaction
+
+    </p>
+
+
+    <div class="pin-box-container">
+
+
+  <input #pinBox1
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin1"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox2)">
+
+
+  <input #pinBox2
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin2"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox3)"
+
+         (keydown.backspace)="moveToPrevious(pin1,pinBox1)">
+
+
+  <input #pinBox3
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin3"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox4)"
+
+         (keydown.backspace)="moveToPrevious(pin2,pinBox2)">
+
+
+  <input #pinBox4
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin4"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox5)"
+
+         (keydown.backspace)="moveToPrevious(pin3,pinBox3)">
+
+
+  <input #pinBox5
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin5"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox6)"
+
+         (keydown.backspace)="moveToPrevious(pin4,pinBox4)">
+
+
+  <input #pinBox6
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin6"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (keydown.backspace)="moveToPrevious(pin5,pinBox5)">
+
+
+</div>
+ 
+
+
+    <button
+
+  class="verify-btn"
+
+  (click)="paymentType === 'UPI'
+
+      ? payWithUpi()
+
+      : payByBankTransfer()">
+
+
+  Verify & Pay
+
+
+</button>
+ 
+
+
+    <button
+
+      class="cancel-btn"
+
+      (click)="closePinPopup()">
+
+
+      Cancel
+
+
+    </button>
+
+
+  </div>
+
+
+</div>
+ 

@@ -1,0 +1,546 @@
+<div class="admin-layout">
+
+
+  <!-- TOP NAVBAR -->
+
+  <header class="top-navbar">
+
+
+    <div class="navbar-left">
+
+
+      <button
+
+        class="menu-toggle"
+
+        (click)="toggleSidebar()">
+
+
+        ☰
+
+
+      </button>
+
+
+      <div class="brand">
+
+
+        <div class="logo-circle">
+
+          EZ
+
+        </div>
+
+
+        <div>
+
+          <h2>EZPAY ADMIN</h2>
+
+          <span>Banking Control Center</span>
+
+        </div>
+
+
+      </div>
+
+
+    </div>
+
+
+    <div class="navbar-right">
+
+
+      <div class="admin-profile">
+
+
+        <div class="profile-circle">
+
+          A
+
+        </div>
+
+
+        <div>
+
+
+          <h3>Welcome Back Admin</h3>
+
+
+          <p>
+
+            Manage Users & Banking Operations
+
+          </p>
+
+
+        </div>
+
+
+      </div>
+
+
+    </div>
+
+
+  </header>
+
+
+  <!-- SIDEBAR -->
+
+
+  <aside
+
+    class="sidebar"
+
+    [class.open]="sidebarOpen">
+
+
+    <ul>
+
+
+      <li
+
+        class="active"
+
+        (click)="goToDashboard()">
+
+
+        🏠 Dashboard
+
+
+      </li>
+
+
+      <li
+
+        (click)="goToTransactions()">
+
+
+        💳 Transactions
+
+
+      </li>
+
+
+      <li
+
+        (click)="logout()">
+
+
+        🚪 Logout
+
+
+      </li>
+
+
+    </ul>
+
+
+  </aside>
+
+
+  <!-- PAGE -->
+
+
+  <div
+
+    class="page-content"
+
+    [class.sidebar-margin]="sidebarOpen">
+
+
+    <!-- HERO -->
+
+
+    <section class="hero-section">
+
+
+      <div>
+
+
+        <h1>
+
+          Welcome Back, Admin
+
+        </h1>
+
+
+        <p>
+
+          Monitor customers, manage accounts,
+
+          block users and maintain banking activities.
+
+        </p>
+
+
+      </div>
+
+
+    </section>
+
+
+    <!-- CARDS -->
+
+
+    <section class="cards">
+
+
+      <div class="dashboard-card total-users">
+
+
+        <span class="card-title">
+
+          Total Users
+
+        </span>
+
+
+        <h1>{{totalUsers}}</h1>
+
+
+      </div>
+
+
+      <div class="dashboard-card active-users">
+
+
+        <span class="card-title">
+
+          Active Users
+
+        </span>
+
+
+        <h1>{{activeUsers}}</h1>
+
+
+      </div>
+
+
+      <div class="dashboard-card blocked-users">
+
+
+        <span class="card-title">
+
+          Blocked Users
+
+        </span>
+
+
+        <h1>{{blockedUsers}}</h1>
+
+
+      </div>
+
+
+      <div class="dashboard-card accounts">
+
+
+        <span class="card-title">
+
+          Total Accounts
+
+        </span>
+
+
+        <h1>{{totalAccounts}}</h1>
+
+
+      </div>
+
+
+    </section>
+
+
+    <!-- USER TABLE CARD -->
+
+
+    <div class="table-wrapper">
+
+
+      <div class="table-top">
+
+
+        <div>
+
+
+          <h2>
+
+            User Management
+
+          </h2>
+
+
+          <span>
+
+            Total Records :
+
+            {{users.length}}
+
+          </span>
+
+
+        </div>
+
+
+      </div>
+
+
+      <table>
+
+
+        <thead>
+
+
+          <tr>
+
+
+            <th>User ID</th>
+
+
+            <th>Name</th>
+
+
+            <th>Email</th>
+
+
+            <th>Mobile</th>
+
+            <th>Registration Date</th>
+
+
+            <th>Status</th>
+
+
+            <th>Actions</th>
+
+
+          </tr>
+
+
+        </thead>
+
+
+        <tbody>
+
+
+          <tr *ngFor="let user of users">
+
+
+            <td>{{user.userId}}</td>
+
+
+            <td>{{user.userName}}</td>
+
+
+            <td>{{user.userEmail}}</td>
+
+
+            <td>{{user.mobileNum}}</td>
+
+            <td class="registration-date">
+                {{ user.registrationDate | date:'dd MMM yyyy' }}
+            </td>
+ 
+
+
+            <td>
+
+
+              <span
+
+                *ngIf="user.isActive==1"
+
+                class="status-active">
+
+
+                ACTIVE
+
+
+              </span>
+
+
+              <span
+
+                *ngIf="user.isActive==0"
+
+                class="status-blocked">
+
+
+                BLOCKED
+
+
+              </span>
+
+
+            </td>
+
+
+            <td>
+
+
+  <div class="action-buttons">
+
+
+    <button
+
+      *ngIf="user.isActive"
+
+      class="block-btn"
+
+      (click)="blockUser(user.userId)">
+
+
+      Block
+
+
+    </button>
+
+
+    <button
+
+      *ngIf="!user.isActive"
+
+      class="activate-btn"
+
+      (click)="activateUser(user.userId)">
+
+
+      Activate
+
+
+    </button>
+
+
+    <button
+
+      class="add-money-btn"
+
+      (click)="openAddMoneyPopup(user)">
+
+
+      Add Amount
+
+
+    </button>
+
+
+  </div>
+
+
+</td>
+ 
+
+
+          </tr>
+
+
+        </tbody>
+
+
+      </table>
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
+
+
+<!-- ADD MONEY POPUP -->
+
+
+<div
+
+  class="popup-overlay"
+
+  *ngIf="showAddMoneyPopup">
+
+
+  <div class="popup">
+
+
+    <div class="popup-header">
+
+
+      <h2>
+
+        Add Money To Account
+
+      </h2>
+
+
+    </div>
+
+
+    <div class="popup-body">
+
+
+      <label>User ID</label>
+
+
+      <input
+
+        type="text"
+
+        [value]="selectedUserId"
+
+        readonly>
+
+
+      <label>Amount</label>
+
+
+      <input
+
+        type="number"
+
+        [(ngModel)]="amount"
+
+        placeholder="Enter Amount">
+
+
+    </div>
+
+
+    <div class="popup-footer">
+
+
+      <button
+
+        class="submit-btn"
+
+        (click)="addAmount()">
+
+
+        Add Amount
+
+
+      </button>
+
+
+      <button
+
+        class="cancel-btn"
+
+        (click)="closePopup()">
+
+
+        Cancel
+
+
+      </button>
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
+ 

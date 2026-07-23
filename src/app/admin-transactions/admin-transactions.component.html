@@ -1,0 +1,635 @@
+<div class="admin-layout">
+
+
+  <!-- HEADER -->
+
+
+  <header class="top-navbar">
+
+
+    <div class="navbar-left">
+
+
+      <button
+
+        class="menu-toggle"
+
+        (click)="toggleSidebar()">
+
+
+        ☰
+
+
+      </button>
+
+
+      <div class="brand">
+
+
+        <div class="logo-circle">
+
+          EZ
+
+        </div>
+
+
+        <div>
+
+
+          <h2>EZPAY ADMIN</h2>
+
+
+          <span>Banking Control Center</span>
+
+
+        </div>
+
+
+      </div>
+
+
+    </div>
+    
+
+
+    <div class="navbar-right">
+
+
+      <div class="admin-profile">
+
+
+        <div class="profile-circle">
+
+
+          A
+
+
+        </div>
+
+
+        <div>
+
+
+          <h3>Welcome Back Admin</h3>
+
+
+          <p>Manage Users & Banking Operations</p>
+
+
+        </div>
+
+
+      </div>
+
+
+    </div>
+
+
+  </header>
+
+
+
+
+  <!-- SIDEBAR -->
+
+
+  <aside
+
+    class="sidebar"
+
+    [class.open]="sidebarOpen">
+
+
+    <ul>
+
+
+      <li (click)="goToDashboard()">
+
+        🏠 Dashboard
+
+      </li>
+
+
+      <li class="active">
+
+        💳 Transactions
+
+      </li>
+
+
+      <li (click)="logout()">
+
+        🚪 Logout
+
+      </li>
+
+
+    </ul>
+
+
+  </aside>
+
+
+
+
+  <!-- MAIN -->
+
+
+  <div class="main-content">
+
+
+    <div class="page-header">
+
+
+      <h2>Admin Transaction Monitoring</h2>
+
+
+    </div>
+
+
+
+
+    <!-- SUMMARY -->
+
+
+    <div class="summary-cards">
+
+
+      <div class="card">
+
+
+        <h4>Total Transactions</h4>
+
+
+        <h2>{{totalTransactions}}</h2>
+
+
+      </div>
+
+
+      <div class="card success">
+
+
+        <h4>Successful</h4>
+
+
+        <h2>{{successTransactions}}</h2>
+
+
+      </div>
+
+
+      <div class="card failed-amount">
+
+
+        <h4>Failed</h4>
+
+
+        <h2>{{failedTransactions}}</h2>
+
+
+      </div>
+
+
+      <div class="card amount">
+
+  <h4>Successful Amount</h4>
+
+  <h2>₹{{successfulAmount}}</h2>
+
+</div>
+
+
+<div class="card failed">
+
+  <h4>Failed Amount</h4>
+
+  <h2>₹{{failedAmount}}</h2>
+
+</div>
+ 
+
+
+    </div>
+
+
+
+
+
+    <!-- FILTERS -->
+
+
+    <div class="filter-section">
+
+
+      <input
+
+        placeholder="Transaction ID"
+
+        [(ngModel)]="transactionId">
+
+
+      <input
+
+        placeholder="User ID"
+
+        [(ngModel)]="userId">
+
+
+      <input
+
+        placeholder="Sender Name"
+
+        [(ngModel)]="senderName">
+
+
+      
+
+
+      <select [(ngModel)]="status">
+
+
+        <option value="">All Status</option>
+
+
+        <option value="SUCCESS">
+
+          SUCCESS
+
+        </option>
+
+
+        <option value="FAILED">
+
+          FAILED
+
+        </option>
+
+
+      </select>
+
+
+      <select [(ngModel)]="paymentMethod">
+
+
+        <option value="">
+
+          All Methods
+
+        </option>
+
+
+        <option value="UPI PAYMENT">
+
+          UPI PAYMENT
+
+        </option>
+
+
+        <option value="Bank Transfer">
+
+          Bank Transfer
+
+        </option>
+
+
+      </select>
+
+
+      <input
+
+        type="date"
+
+        [(ngModel)]="fromDate"
+
+        [max]="maxDate">
+
+
+      <input
+
+        type="date"
+
+        [(ngModel)]="toDate"
+
+        [max]="maxDate">
+
+
+      <button
+
+        (click)="searchTransactions()">
+
+
+        Search
+
+
+      </button>
+
+
+      <button
+
+        class="reset-btn"
+
+        (click)="resetFilters()">
+
+
+        Reset
+
+
+      </button>
+
+
+    </div>
+
+
+
+
+
+    <!-- TABLE -->
+
+
+    <div class="table-container">
+
+
+      <table>
+
+
+        <thead>
+
+
+          <tr>
+
+
+            <th>Transaction ID</th>
+
+
+            <th>Sender</th>
+
+
+            <th>Receiver</th>
+
+
+            <th>Method</th>
+
+
+            <th>Amount</th>
+
+
+            <th>Status</th>
+
+
+            <th>Date</th>
+
+
+            <th>Action</th>
+
+
+          </tr>
+
+
+        </thead>
+
+
+        <tbody>
+
+
+          <tr *ngFor="let tx of filteredTransactions">
+
+
+            <td>{{tx.transactionId}}</td>
+
+
+            <td>{{tx.senderName}}</td>
+
+
+            <td>{{tx.receiverName}}</td>
+
+
+            <td>{{tx.paymentMethod}}</td>
+
+
+            <td>₹{{tx.amount}}</td>
+
+
+            <td>
+
+
+              <span
+
+                class="status-badge"
+
+                [ngClass]="{
+
+                  'success-status':
+
+                  getStatus(tx)=='SUCCESS',
+
+
+                  'failed-status':
+
+                  getStatus(tx)=='FAILED'
+
+                }">
+
+
+                {{getStatus(tx)}}
+
+
+              </span>
+
+
+            </td>
+
+
+            <td>
+
+
+              {{tx.paymentTime |
+
+              date:'dd MMM yyyy'}}
+
+
+            </td>
+
+
+            <td>
+
+
+              <button
+
+                class="view-btn"
+
+                (click)="viewTransaction(tx)">
+
+
+                View
+
+
+              </button>
+
+
+            </td>
+
+
+          </tr>
+
+
+        </tbody>
+
+
+      </table>
+
+
+    </div>
+
+
+
+
+    <!-- PAGINATION -->
+
+
+    <div class="pagination">
+
+
+      <button
+
+        [disabled]="currentPage==0"
+
+        (click)="previousPage()">
+
+
+        Previous
+
+
+      </button>
+
+
+      <span>
+
+
+        Page {{currentPage+1}}
+
+
+      </span>
+
+
+      <button
+
+        [disabled]="currentPage==totalPages-1"
+
+        (click)="nextPage()">
+
+
+        Next
+
+
+      </button>
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
+
+
+
+
+<!-- POPUP -->
+
+
+<div
+
+  *ngIf="showPopup"
+
+  class="popup-overlay">
+
+
+  <div
+
+    class="popup"
+
+    id="receipt">
+
+
+    <h2>Transaction Receipt</h2>
+
+
+    <p><b>ID:</b> {{selectedTransaction.transactionId}}</p>
+
+
+    <p><b>Amount:</b> ₹{{selectedTransaction.amount}}</p>
+
+
+    <p><b>Status:</b> {{selectedTransaction.status}}</p>
+
+
+    <p><b>Method:</b> {{selectedTransaction.paymentMethod}}</p>
+
+
+    <p><b>Sender:</b> {{selectedTransaction.senderName}}</p>
+
+
+    <p><b>Receiver:</b> {{selectedTransaction.receiverName}}</p>
+
+
+    <p><b>Sender UPI:</b> {{selectedTransaction.senderUpiId}}</p>
+
+
+    <p><b>Receiver UPI:</b> {{selectedTransaction.receiverUpiId}}</p>
+
+
+    <p><b>Remarks:</b> {{selectedTransaction.remarks}}</p>
+
+
+    <p>
+
+      <b>Date:</b>
+
+
+      {{selectedTransaction.paymentTime
+
+      | date:'dd MMM yyyy hh:mm a'}}
+
+
+    </p>
+
+
+    <div class="popup-buttons">
+
+
+      <button
+
+        class="download-btn"
+
+        (click)="downloadReceipt()">
+
+
+        Download Receipt
+
+
+      </button>
+
+
+      <button
+
+        class="close-btn"
+
+        (click)="closePopup()">
+
+
+        Close
+
+
+      </button>
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
+ 

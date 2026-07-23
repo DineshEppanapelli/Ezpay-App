@@ -1,0 +1,711 @@
+<div class="sidebar">
+
+  <div class="logo">
+
+    <h2>EZPAY</h2>
+
+  </div>
+
+
+  <ul>
+
+    <li routerLink="/user-dashboard">
+
+      🏠 Home
+
+    </li>
+
+
+    <li routerLink="/bills">
+
+      <strong>🧾 Bills</strong>
+
+    </li>
+
+
+    <li routerLink="/transactions">
+
+      📜 Transactions
+
+    </li>
+
+
+    <li routerLink="/profile">
+
+      👤 Profile
+
+    </li>
+
+
+    <li routerLink="/bill">
+
+      📜 Bill Service
+
+    </li>
+
+  </ul>
+
+
+  <button class="logout-btn" routerLink="/login">
+
+    Logout
+
+  </button>
+
+</div>
+
+
+<div class="main-content">
+
+
+  <div class="brand-header">
+
+    <h1>EZPAY</h1>
+
+    <p>Manage your bills smartly</p>
+
+  </div>
+
+
+  <div class="stats-row">
+
+
+    <div class="stat-card pending">
+
+      <span class="stat-label">Pending</span>
+
+      <span class="stat-value">
+
+        ₹{{totalPending | number:'1.2-2'}}
+
+      </span>
+
+    </div>
+
+
+    <div class="stat-card paid">
+
+      <span class="stat-label">Paid</span>
+
+      <span class="stat-value">
+
+        ₹{{totalPaid | number:'1.2-2'}}
+
+      </span>
+
+    </div>
+
+
+  </div>
+
+
+  <div class="bill-layout">
+
+
+    <!-- Add Bill -->
+
+
+    <div class="add-bill-section">
+
+
+      <div class="card">
+
+
+        <h2>Add Bill</h2>
+
+
+        <form #f="ngForm"
+
+              (ngSubmit)="addBill()">
+
+
+          <div class="form-group">
+
+
+            <label>Bill Name</label>
+
+
+            <input
+
+              type="text"
+
+              [(ngModel)]="form.billName"
+
+              name="billName"
+
+              placeholder="e.g. Electricity Bill"
+
+              required />
+
+
+          </div>
+
+
+          <div class="form-row">
+
+
+            <div class="form-group">
+
+
+              <label>Amount (₹)</label>
+
+
+              <input
+
+                type="number"
+
+                [(ngModel)]="form.amount"
+
+                name="amount"
+
+                placeholder="0.00"
+
+                min="0"
+
+                step="0.01"
+
+                required />
+
+
+            </div>
+
+
+            <div class="form-group">
+
+
+              <label>Due Date</label>
+
+
+              <input
+
+                type="date"
+
+                [(ngModel)]="form.dueDate"
+
+                name="dueDate"
+
+                [min]="today"
+
+                required />
+
+
+            </div>
+
+
+          </div>
+
+
+          <div class="form-group">
+
+
+            <label>Category</label>
+
+
+            <select
+
+              [(ngModel)]="form.category"
+
+              name="category"
+
+              required>
+
+
+              <option value="">
+
+                Select Category
+
+              </option>
+
+
+              <option
+
+                *ngFor="let cat of categories"
+
+                [value]="cat">
+
+
+                {{cat}}
+
+
+              </option>
+
+
+            </select>
+
+
+          </div>
+
+
+          <button
+
+            type="submit"
+
+            class="action-btn add-btn">
+
+
+            Add Bill
+
+
+          </button>
+
+
+        </form>
+
+
+      </div>
+
+
+    </div>
+
+
+    <!-- Bills Table -->
+
+
+    <div class="bills-section">
+
+
+      <div class="card">
+
+
+        <h2>Your Bills</h2>
+
+
+        <div
+
+          class="table-wrap"
+
+          *ngIf="bills.length > 0; else noBills">
+
+
+          <table>
+
+
+            <thead>
+
+
+              <tr>
+
+                <th>Title</th>
+
+                <th>Category</th>
+
+                <th>Amount</th>
+
+                <th>Due Date</th>
+
+                <th>Status</th>
+
+                <th>Actions</th>
+
+              </tr>
+
+
+            </thead>
+
+
+            <tbody>
+
+
+              <tr *ngFor="let bill of bills">
+
+
+                <!-- Bill Name -->
+
+
+                <td *ngIf="editId !== bill.billId">
+
+
+                  {{bill.billName}}
+
+
+                </td>
+
+
+                <td *ngIf="editId === bill.billId">
+
+
+                  <input
+
+                    type="text"
+
+                    [(ngModel)]="editDraft.billName"
+
+                    name="editTitle{{bill.billId}}" />
+
+
+                </td>
+
+
+                <!-- Category -->
+
+
+                <td>
+
+
+                  {{editId === bill.billId
+
+                     ? editDraft.category
+
+                     : bill.category}}
+
+
+                </td>
+
+
+                <!-- Amount -->
+
+
+                <td>
+
+
+                  <span *ngIf="editId !== bill.billId">
+
+
+                    ₹{{bill.amount | number:'1.2-2'}}
+
+
+                  </span>
+
+
+                  <input
+
+                    *ngIf="editId === bill.billId"
+
+                    type="number"
+
+                    [(ngModel)]="editDraft.amount"
+
+                    name="editAmount{{bill.billId}}" />
+
+
+                </td>
+
+
+                <!-- Due Date -->
+
+
+                <td>
+
+
+                  <span *ngIf="editId !== bill.billId">
+
+
+                    {{bill.dueDate}}
+
+
+                  </span>
+
+
+                  <input
+
+                    *ngIf="editId === bill.billId"
+
+                    type="date"
+
+                    [(ngModel)]="editDraft.dueDate"
+
+                    name="editDue{{bill.billId}}"
+
+                    [min]="today" />
+
+
+                </td>
+
+
+                <!-- Status -->
+
+
+                <td>
+
+
+                  <span
+
+                    class="badge"
+
+                    [class.paid]="bill.status === 'PAID'">
+
+
+                    {{bill.status}}
+
+
+                  </span>
+
+
+                </td>
+
+
+                <!-- Actions -->
+
+
+                <td>
+
+
+                  <button
+
+                    class="action-btn pay-btn"
+
+                    *ngIf="bill.status === 'PENDING'"
+
+                    (click)="openPinPopup(bill.billId)">
+
+
+                    Pay
+
+
+                  </button>
+
+
+                  <ng-container
+
+                    *ngIf="editId === bill.billId;
+
+                           else editActions">
+
+
+                    <button
+
+                      class="action-btn save-btn"
+
+                      (click)="saveEdit(bill.billId)">
+
+
+                      Save
+
+
+                    </button>
+
+
+                    <button
+
+                      class="action-btn cancel-btn"
+
+                      type="button"
+
+                      (click)="cancelEdit()">
+
+
+                      Cancel
+
+
+                    </button>
+
+
+                  </ng-container>
+
+
+                  <ng-template #editActions>
+
+
+                    <button
+
+                      class="action-btn edit-btn"
+
+                      *ngIf="bill.status === 'PENDING'"
+
+                      (click)="startEdit(bill)">
+
+
+                      Edit
+
+
+                    </button>
+
+
+                  </ng-template>
+
+
+                </td>
+
+
+              </tr>
+
+
+            </tbody>
+
+
+          </table>
+
+
+        </div>
+
+
+        <ng-template #noBills>
+
+
+          <div class="empty-state">
+
+
+            <p>No bills added yet.</p>
+
+
+          </div>
+
+
+        </ng-template>
+
+
+      </div>
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
+ 
+
+
+<div *ngIf="showPinPopup" class="upi-popup-overlay">
+
+  <div class="upi-popup">
+
+
+    <h2>🔒 EZPAY Secure Payment</h2>
+
+
+    <p>
+
+      Enter your 6 Digit UPI PIN to complete the transaction
+
+    </p>
+
+
+    <div class="pin-box-container">
+
+
+  <input #pinBox1
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin1"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox2)">
+
+
+  <input #pinBox2
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin2"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox3)"
+
+         (keydown.backspace)="moveToPrevious(pin1,pinBox1)">
+
+
+  <input #pinBox3
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin3"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox4)"
+
+         (keydown.backspace)="moveToPrevious(pin2,pinBox2)">
+
+
+  <input #pinBox4
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin4"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox5)"
+
+         (keydown.backspace)="moveToPrevious(pin3,pinBox3)">
+
+
+  <input #pinBox5
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin5"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (input)="moveToNext($event, pinBox6)"
+
+         (keydown.backspace)="moveToPrevious(pin4,pinBox4)">
+
+
+  <input #pinBox6
+
+         maxlength="1"
+
+         class="pin-box"
+
+         [(ngModel)]="pin6"
+
+         type="tel"
+
+         inputmode="numeric"
+
+         (keydown.backspace)="moveToPrevious(pin5,pinBox5)">
+
+
+</div>
+ 
+
+
+    <button
+
+  class="verify-btn"
+
+  (click)="verifyAndPayBill()">
+
+
+  Verify & Pay
+
+
+</button>
+ 
+
+
+    <button
+
+      class="cancel-btn"
+
+      (click)="closePinPopup()">
+
+
+      Cancel
+
+
+    </button>
+
+
+  </div>
+
+
+</div>
+ 

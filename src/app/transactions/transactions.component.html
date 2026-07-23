@@ -1,0 +1,441 @@
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+
+  <div class="logo">
+
+    <h2>EZPAY</h2>
+
+  </div>
+
+
+  <ul>
+
+    <li routerLink="/user-dashboard">🏠 Home</li>
+
+    <li routerLink="/payments">💰 Payments</li>
+
+    <li routerLink="/transactions" class="active">📜 Transactions</li>
+
+    <li routerLink="/profile">👤 Profile</li>
+
+    <li routerLink="/bill">📜 Bill Service</li>
+
+
+  </ul>
+
+
+  <button class="logout-btn" (click)="logout()">
+
+    Logout
+
+  </button>
+
+
+</div>
+
+<div class="main-container">
+
+
+  <div class="header">
+
+    <h2>Transaction Dashboard</h2>
+
+  </div>
+
+
+  <!-- Summary Cards -->
+
+  <div class="summary-cards">
+
+
+  <div class="summary-card total-card">
+
+    <h4>Total Transactions</h4>
+
+    <h2>{{dashboard.totalTransactions}}</h2>
+
+  </div>
+
+
+  <div class="summary-card sent-card">
+
+    <h4>Total Sent</h4>
+
+    <h2>₹{{dashboard.totalSent}}</h2>
+
+  </div>
+
+
+  <div class="summary-card received-card">
+
+    <h4>Total Received</h4>
+
+    <h2>₹{{dashboard.totalReceived}}</h2>
+
+  </div>
+
+
+</div>
+ 
+
+
+  <!-- Filters -->
+
+  <div class="filter-section">
+
+
+    <input
+
+      type="text"
+
+      placeholder="Transaction ID"
+
+      [(ngModel)]="transactionId">
+
+
+    <select [(ngModel)]="status">
+
+      <option value="">All Status</option>
+
+      <option value="SUCCESS">SUCCESS</option>
+
+      <option value="FAILED">FAILED</option>
+
+    </select>
+
+
+    <select [(ngModel)]="transactionType">
+
+      <option value="">All Types</option>
+
+      <option value="DEBIT">DEBIT</option>
+
+      <option value="CREDIT">CREDIT</option>
+
+    </select>
+
+
+    <select [(ngModel)]="paymentMethod">
+
+      <option value="">All Methods</option>
+
+      <option value="UPI PAYMENT">UPI PAYMENT </option>
+
+      <option value="Bank Transfer">Bank Transfer</option>
+
+    </select>
+
+
+    <input
+
+  type="date"
+
+  [(ngModel)]="fromDate"
+
+  [max]="maxDate">
+ 
+
+
+    <input
+
+  type="date"
+
+  [(ngModel)]="toDate"
+
+  [max]="maxDate">
+ 
+
+
+    <button (click)="searchTransactions()">
+
+      Search
+
+    </button>
+
+
+    <button class="reset-btn"
+
+            (click)="resetFilters()">
+
+      Reset
+
+    </button>
+
+
+  </div>
+
+
+  <!-- Transactions Table -->
+
+<div class="table-container">
+
+
+  <table>
+
+
+    <thead>
+
+
+      <tr>
+
+        <th>Transaction ID</th>
+
+        <th>Payment Method</th>
+
+        <th>Type</th>
+
+        <th>Amount</th>
+
+        <th>Status</th>
+
+        <th>Date</th>
+
+        <th>Action</th>
+
+      </tr>
+
+
+    </thead>
+
+
+    <tbody>
+
+
+      <tr *ngFor="let tx of filteredTransactions">
+
+
+        <td>{{tx.transactionId}}</td>
+
+
+        <td>{{getPaymentMethod(tx)}}</td>
+
+
+        <td>
+
+          <span
+
+            [class.debit]="tx.transactionType === 'DEBIT'"
+
+            [class.credit]="tx.transactionType === 'CREDIT'">
+
+
+            {{tx.transactionType}}
+
+
+          </span>
+
+        </td>
+
+
+        <td>₹{{tx.amount}}</td>
+
+
+        <td>
+
+
+  <span
+
+    class="status-badge"
+
+    [ngClass]="{
+
+      'success-status': getStatus(tx) === 'SUCCESS',
+
+      'failed-status': getStatus(tx) === 'FAILED'
+
+    }">
+
+
+    {{getStatus(tx)}}
+
+
+  </span>
+
+
+</td>
+ 
+
+
+        <td>
+
+          {{tx.paymentTime | date:'dd MMM yyyy'}}
+
+        </td>
+
+
+        <td>
+
+
+          <button
+
+            class="view-btn"
+
+            (click)="viewTransaction(tx)">
+
+            View
+
+          </button>
+
+
+        </td>
+
+
+      </tr>
+
+
+      <tr *ngIf="filteredTransactions.length === 0">
+
+        <td colspan="7" style="text-align:center;">
+
+          No Transactions Found
+
+        </td>
+
+      </tr>
+
+
+    </tbody>
+
+
+  </table>
+
+
+</div>
+ 
+
+
+  <!-- Pagination -->
+
+
+  <div class="pagination">
+
+
+    <button
+
+      [disabled]="currentPage===0"
+
+      (click)="previousPage()">
+
+      Previous
+
+    </button>
+
+
+    <span>
+
+      Page {{currentPage+1}}
+
+    </span>
+
+
+    <button
+
+      [disabled]="currentPage===totalPages-1"
+
+      (click)="nextPage()">
+
+      Next
+
+    </button>
+
+
+  </div>
+
+
+</div>
+
+
+<!-- Receipt Popup -->
+
+
+<div
+
+  *ngIf="showPopup"
+
+  class="popup-overlay">
+
+
+  <div
+
+    class="popup"
+
+    id="receipt">
+
+
+    <h2>Transaction Receipt</h2>
+
+
+    <p><b>ID:</b> {{selectedTransaction.transactionId}}</p>
+
+
+    <p><b>Amount:</b> ₹{{selectedTransaction.amount}}</p>
+
+
+    <p><b>Status:</b> {{selectedTransaction.status}}</p>
+
+
+    <p><b>Type:</b> {{selectedTransaction.transactionType}}</p>
+
+
+    <p><b>Method:</b> {{selectedTransaction.paymentMethod}}</p>
+
+
+    <p><b>Sender:</b> {{selectedTransaction.senderName}}</p>
+
+
+    <p><b>Receiver:</b> {{selectedTransaction.receiverName}}</p>
+
+
+    <p><b>Sender UPI:</b> {{selectedTransaction.senderUpiId}}</p>
+
+
+    <p><b>Receiver UPI:</b> {{selectedTransaction.receiverUpiId}}</p>
+
+
+    <p><b>Remarks:</b> {{selectedTransaction.remarks}}</p>
+
+
+    <p><b>Date:</b>
+
+      {{selectedTransaction.paymentTime |
+
+      date:'dd MMM yyyy hh:mm a'}}
+
+    </p>
+
+
+    <div class="popup-buttons">
+
+
+      <button
+
+        class="download-btn"
+
+        (click)="downloadReceipt()">
+
+        Download Receipt
+
+      </button>
+
+
+      <button
+
+        class="close-btn"
+
+        (click)="closePopup()">
+
+        Close
+
+      </button>
+
+
+    </div>
+
+
+  </div>
+
+
+</div>
+ 

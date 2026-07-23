@@ -1,0 +1,78 @@
+<div class="main-container">
+ 
+  <!-- LEFT SIDE -->
+  <div class="left">
+    <h1>EZPAY<br>PAYMENTS</h1>
+    <p>Join us and start your payment journey</p>
+ 
+    <div class="features">
+      <p>✔ Quick & Easy</p>
+      <p>✔ Secure & Safe</p>
+      <p>✔ Access Anywhere</p>
+    </div>
+  </div>
+ 
+  <!-- RIGHT SIDE -->
+  <div class="right">
+    <div class="card">
+ 
+      <h2>Ezpay</h2>
+      <h3>Welcome Back!</h3>
+      <p class="sub">Login to your Ezpay account</p>
+
+ 
+      <form [formGroup]="loginForm" (ngSubmit)="verify()">
+        <p>{{message}}</p>
+ 
+  <input type="email"
+    placeholder="Enter your email"
+    formControlName="email">
+ 
+  <!-- ✅ EMAIL ERROR -->
+  <div *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
+    <small style="color:red">
+      Email should contain only alphabets, @ and .
+    </small>
+  </div>
+ 
+  <input type="password"
+    placeholder="Enter your password"
+    formControlName="password">
+ 
+  <!-- ✅ PASSWORD ERROR -->
+  <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
+    <small style="color:red">
+      Password must have uppercase, lowercase, number, special char and min 8 length
+    </small>
+  </div>
+ 
+  <!-- OTP -->
+  <div class="otp-box">
+    <input type="text"
+      placeholder="Enter mail OTP"
+      formControlName="otp">
+ 
+    <button type="button" (click)="sendOtp()">Send OTP</button>
+  </div>
+ 
+  <button class="login-btn" [disabled]="loginForm.invalid">
+    LOGIN
+  </button>
+ 
+</form>
+ 
+ 
+      <div class="links">
+        <a (click)="forgotPassword()">Forgot Password?</a>
+      </div> cx
+ 
+      <p class="bottom">
+        Don’t have an account?
+        <span (click)="goToRegister()">Register now</span>
+      </p>
+ 
+    </div>
+  </div>
+ 
+</div>
+ 
