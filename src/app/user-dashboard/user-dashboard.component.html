@@ -273,9 +273,9 @@
 
         <div class="action-buttons">
 
-            <button class="payment-btn">Make Payment</button>
+            <button class="payment-btn" routerLink="/payments">Make Payment</button>
 
-            <button class="history-btn">Transaction History</button>
+            <button class="history-btn" routerLink="/transactions">Transaction History</button>
 
         </div>
 
@@ -455,7 +455,7 @@
 
             <small *ngIf="pin.invalid && pin.touched">
 
-                PIN must be 4 to 6 digits
+                PIN must be 6 digits
 
             </small>
 

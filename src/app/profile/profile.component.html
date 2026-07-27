@@ -152,7 +152,7 @@
 
     class="update-pin-btn"
 
-    (click)="updateUpiPin()">
+    (click)="openPinPopup()">
 
 
     <i class="fas fa-lock"></i>
@@ -166,7 +166,7 @@
 
     class="update-upi-btn"
 
-    (click)="updateUpiId()">
+    (click)="openUpiPopup()">
 
 
     <i class="fas fa-edit"></i>
@@ -383,6 +383,147 @@
 
 
     </div>
+
+    <!-- PIN POPUP -->
+
+
+<div
+
+  class="popup-overlay"
+
+  *ngIf="showPinPopup">
+
+
+  <div class="popup-card">
+
+
+    <h3>Update UPI PIN</h3>
+
+
+    <input
+
+  type="password"
+
+  maxlength="6"
+
+  inputmode="numeric"
+
+  [(ngModel)]="newPin"
+
+  (input)="validatePinInput()"
+
+  placeholder="Enter 6 Digit PIN">
+
+  
+
+ 
+ 
+
+
+    <div class="popup-buttons">
+
+
+      <button
+
+        class="save-btn"
+
+        (click)="savePin()">
+
+
+        Save
+
+
+      </button>
+
+
+      <button
+
+        class="cancel-btn"
+
+        (click)="closePinPopup()">
+
+
+        Cancel
+
+
+      </button>
+
+
+    </div>
+
+
+  </div>
+    </div>
+
+  <!-- UPI ID POPUP -->
+
+
+<div
+
+  class="popup-overlay"
+
+  *ngIf="showUpiPopup">
+
+
+  <div class="popup-card">
+
+
+    <h3>Update UPI ID</h3>
+
+
+    <input
+
+      type="text"
+
+      [(ngModel)]="newUpiId"
+
+      placeholder="Enter New UPI ID">
+
+
+    <div class="popup-buttons">
+
+
+      <button
+
+        class="save-btn"
+
+        (click)="saveUpiId()">
+
+
+        Save
+
+
+      </button>
+
+
+      <button
+
+        class="cancel-btn"
+
+        (click)="closeUpiPopup()">
+
+
+        Cancel
+
+
+      </button>
+
+
+    </div>
+
+
+
+
+
+</div>
+ 
+
+
+
+
+</div>
+ 
+
 
 
 </div>

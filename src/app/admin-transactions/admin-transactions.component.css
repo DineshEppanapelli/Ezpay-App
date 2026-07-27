@@ -1147,4 +1147,17 @@ tbody tr:hover{
     }
 
 }
+
+#receipt-content {
+
+  background: #ffffff;
+
+  color: #000000;
+
+  padding: 20px;
+
+  width: 100%;
+
+}
+ 
  

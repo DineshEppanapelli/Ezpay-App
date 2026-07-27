@@ -648,140 +648,108 @@ this.failedAmount =
 
   // ==========================
 
-  // DOWNLOAD RECEIPT
+  // DOWNLOAD REIPT
 
   // ==========================
+downloadReceipt(): void {
 
 
-  downloadReceipt(): void {
+  const tx = this.selectedTransaction;
 
 
-    const receipt =
+  const pdf = new jsPDF();
 
-      document.getElementById(
 
-        'receipt'
+  pdf.setFontSize(18);
 
-      );
+  pdf.text('EZPAY Transaction Receipt', 20, 20);
 
 
-    if (!receipt) {
+  pdf.setFontSize(12);
 
 
-      return;
+  pdf.text(
 
+    'Transaction ID : ' + tx.transactionId,
 
-    }
+    20,
 
+    40
 
-    html2canvas(receipt)
+  );
 
-      .then(
 
-        (canvas: any) => {
+  pdf.text(
 
+    'Amount : Rs ' + tx.amount,
 
-          const imgData =
+    20,
 
-            canvas.toDataURL(
+    50
 
-              'image/png'
+  );
 
-            );
 
+  pdf.text(
 
-          const pdf =
+    'Status : ' + tx.status,
 
-            new jsPDF();
+    20,
 
+    60
 
-          const imgWidth =
+  );
 
-            190;
 
+  pdf.text(
 
-          const imgHeight =
+    'Payment Method : ' + tx.paymentMethod,
 
+    20,
 
-            (
+    70
 
-              canvas.height *
+  );
 
-              imgWidth
 
-            )
+  pdf.text(
 
+    'Sender : ' + tx.senderName,
 
-            /
+    20,
 
+    80
 
-            canvas.width;
+  );
 
 
-          pdf.addImage(
+  pdf.text(
 
+    'Receiver : ' + tx.receiverName,
 
-            imgData,
+    20,
 
+    90
 
-            'PNG',
+  );
 
 
-            10,
+  pdf.text(
 
+    'Remarks : ' + tx.remarks,
 
-            10,
+    20,
 
+    100
 
-            imgWidth,
+  );
 
 
-            imgHeight
+  pdf.save(tx.transactionId + '.pdf');
 
-
-          );
-
-
-          pdf.save(
-
-
-            this
-
-              .selectedTransaction
-
-              .transactionId
-
-
-            + '.pdf'
-
-
-          );
-
-
-        }
-
-      )
-
-      .catch(
-
-        (error: any) => {
-
-
-          console.error(
-
-            'PDF Error',
-
-            error
-
-          );
-
-
-        }
-
-      );
-
-
-  }
+}
+ 
+ 
 
 
   // ==========================

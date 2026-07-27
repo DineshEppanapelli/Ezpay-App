@@ -45,6 +45,40 @@ export class BankAccountService {
 
 }
 
+updatePin(email: string, pin: number) {
+
+
+  return this.http.post(
+
+    `${this.baseUrl}/setPin?email=${email}&pin=${pin}`,
+
+    {},
+
+    { responseType: 'text' }
+
+  );
+
+
+}
+
+
+updateUpiId(email: string, upiId: string) {
+
+
+  return this.http.post(
+
+    `${this.baseUrl}/updateUpiId?email=${email}&upiId=${upiId}`,
+
+    {},
+
+    { responseType: 'text' }
+
+  );
+
+
+}
+ 
+
 
 
 }

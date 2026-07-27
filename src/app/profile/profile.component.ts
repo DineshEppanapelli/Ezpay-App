@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { ProfileService } from '../profile.service';
 
 import { Router } from '@angular/router';
+import { BankAccountService } from '../bank-account.service';
 
 
 @Component({
@@ -43,11 +44,25 @@ ifscCode: string = '';
 
 upiId: string = '';
 
+showPinPopup = false;
+
+showUpiPopup = false;
+
+
+newPin: any = '';
+
+newUpiId: string = '';
+
+ 
+ 
+
   constructor(
 
     private profileService: ProfileService,
 
-    private router: Router
+    private router: Router,
+    
+    private bankAccountService:BankAccountService
 
   ) {}
   
@@ -173,6 +188,172 @@ upiId: string = '';
     this.isEditMode = true;
 
   }
+
+  openPinPopup(): void {
+
+  this.showPinPopup = true;
+
+}
+
+
+closePinPopup(): void {
+
+  this.showPinPopup = false;
+
+  this.newPin = '';
+
+}
+
+
+openUpiPopup(): void {
+
+  this.showUpiPopup = true;
+
+  this.newUpiId = this.upiId;
+
+}
+
+
+closeUpiPopup(): void {
+
+  this.showUpiPopup = false;
+
+  this.newUpiId = '';
+
+}
+
+validatePinInput(): void {
+
+
+  this.newPin = this.newPin
+
+    .replace(/[^0-9]/g, '')
+
+    .slice(0, 6);
+
+
+}
+ 
+
+savePin(): void {
+
+
+  if (!/^\d{6}$/.test(this.newPin)) {
+
+
+    alert('UPI PIN must contain exactly 6 digits');
+
+
+    return;
+
+  }
+
+
+  const email =
+
+    sessionStorage.getItem('email') || '';
+
+
+  this.bankAccountService
+
+    .updatePin(email, Number(this.newPin))
+
+    .subscribe({
+
+
+      next: (res: any) => {
+
+
+        alert(res);
+
+
+        this.newPin = '';
+
+
+        this.closePinPopup();
+
+
+      },
+
+
+      error: () => {
+
+
+        alert('Failed To Update PIN');
+
+
+      }
+
+
+    });
+
+}
+ 
+
+saveUpiId(): void {
+
+
+  const email =
+
+    sessionStorage.getItem('email') || '';
+
+
+  if (!this.newUpiId) {
+
+    alert('Enter UPI ID');
+
+    return;
+
+  }
+
+
+  this.bankAccountService
+
+    .updateUpiId(email, this.newUpiId)
+
+    .subscribe({
+
+
+      next: (res: any) => {
+
+
+        alert(res);
+
+
+        this.upiId = this.newUpiId;
+
+
+        sessionStorage.setItem(
+
+          'upiId',
+
+          this.newUpiId
+
+        );
+
+
+        this.closeUpiPopup();
+
+
+      },
+
+
+      error: () => {
+
+
+        alert('Failed To Update UPI ID');
+
+
+      }
+
+
+    });
+
+
+}
+ 
+ 
+ 
 
 
   updateProfile(): void {

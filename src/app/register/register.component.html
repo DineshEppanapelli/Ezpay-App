@@ -20,7 +20,11 @@
           Name required (only alphabets)
         </small>
  
-        <input type="date" formControlName="userDOB">
+        <input
+  type="date"
+  formControlName="userDOB"
+  [max]="maxDob">
+ 
  
         <small *ngIf="f.userDOB.touched && f.userDOB.invalid" class="error">
           Date of birth required

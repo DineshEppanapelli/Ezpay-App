@@ -545,12 +545,10 @@
 
   class="popup-overlay">
 
+  <div class="popup">
 
-  <div
 
-    class="popup"
-
-    id="receipt">
+  <div id="receipt-content">
 
 
     <h2>Transaction Receipt</h2>
@@ -587,48 +585,50 @@
 
       <b>Date:</b>
 
-
       {{selectedTransaction.paymentTime
 
       | date:'dd MMM yyyy hh:mm a'}}
 
-
     </p>
 
 
-    <div class="popup-buttons">
+  </div>
 
 
-      <button
-
-        class="download-btn"
-
-        (click)="downloadReceipt()">
+  <div class="popup-buttons">
 
 
-        Download Receipt
+    <button
+
+      class="download-btn"
+
+      (click)="downloadReceipt()">
 
 
-      </button>
+      Download Receipt
 
 
-      <button
-
-        class="close-btn"
-
-        (click)="closePopup()">
+    </button>
 
 
-        Close
+    <button
+
+      class="close-btn"
+
+      (click)="closePopup()">
 
 
-      </button>
+      Close
 
 
-    </div>
+    </button>
 
 
   </div>
+
+
+</div>
+ 
 
 
 </div>

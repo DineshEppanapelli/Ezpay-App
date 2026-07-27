@@ -21,20 +21,125 @@ export class RegisterComponent implements OnInit {
   ) {}
 
   message=""
- 
+  maxDob='';
   ngOnInit(): void {
-   this.registerForm = this.fb.group({
-  userName: ['', [Validators.required, Validators.pattern('^[a-zA-Z ]+$')]],
-  userDOB: ['', Validators.required],
-  gender: ['', Validators.required],
-  userEmail: ['', [Validators.required, Validators.email]],
-  mobileNum: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]],
-  address: ['', Validators.required],
-  userPassword: ['',[Validators.required,Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).{8,}$')]],  
-  confirmPassword: ['', Validators.required],
-  otp: ['']
-});
-  }
+
+
+  const today = new Date();
+
+
+  const eighteenYearsAgo = new Date(
+
+    today.getFullYear() - 18,
+
+    today.getMonth(),
+
+    today.getDate()
+
+  );
+
+
+  this.maxDob = eighteenYearsAgo.toISOString().split('T')[0];
+
+
+  this.registerForm = this.fb.group({
+
+    userName: ['', [Validators.required, Validators.pattern('^[a-zA-Z ]+$')]],
+
+
+    userDOB: [
+
+      '',
+
+      [
+
+        Validators.required,
+
+        this.ageValidator(18)
+
+      ]
+
+    ],
+
+
+    gender: ['', Validators.required],
+
+    userEmail: ['', [Validators.required, Validators.email]],
+
+    mobileNum: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]],
+
+    address: ['', Validators.required],
+
+
+    userPassword: [
+
+      '',
+
+      [
+
+        Validators.required,
+
+        Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).{8,}$')
+
+      ]
+
+    ],
+
+
+    confirmPassword: ['', Validators.required],
+
+    otp: ['']
+
+  });
+
+
+}
+
+ageValidator(minAge: number) {
+
+  return (control: any) => {
+
+
+    if (!control.value) {
+
+      return null;
+
+    }
+
+
+    const dob = new Date(control.value);
+
+    const today = new Date();
+
+
+    let age = today.getFullYear() - dob.getFullYear();
+
+
+    const monthDiff = today.getMonth() - dob.getMonth();
+
+
+    if (
+
+      monthDiff < 0 ||
+
+      (monthDiff === 0 && today.getDate() < dob.getDate())
+
+    ) {
+
+      age--;
+
+    }
+
+
+    return age >= minAge ? null : { underAge: true };
+
+  };
+
+}
+ 
+
+ 
+ 
  
   get f() {
     return this.registerForm.controls;
