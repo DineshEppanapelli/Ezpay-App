@@ -22,7 +22,7 @@
     placeholder="Enter your email"
     formControlName="email">
  
-  <!-- ✅ EMAIL ERROR -->
+  <!--  EMAIL ERROR -->
   <div *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
     <small style="color:red">
       Email should contain only alphabets, @ and .
@@ -33,7 +33,7 @@
     placeholder="Enter your password"
     formControlName="password">
  
-  <!-- ✅ PASSWORD ERROR -->
+  <!--  PASSWORD ERROR -->
   <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
     <small style="color:red">
       Password must have uppercase, lowercase, number, special char and min 8 length
