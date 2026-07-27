@@ -1,386 +1,807 @@
 package com.hcl.ezpay.entity;
- 
+
+
 import java.time.LocalDate;
- 
+
+
 import jakarta.persistence.Column;
+
 import jakarta.persistence.Entity;
+
 import jakarta.persistence.Id;
+
 import jakarta.persistence.Table;
- 
+
+
 /**
-* Entity class representing user information in EzPay application.
+
+* ============================================================================
+
+* User Entity
+
+* ============================================================================
+
 *
-* This class is mapped to the USERS_TAB table in Oracle database.
-* It stores user registration, login, verification, and profile details.
+
+* This entity represents a registered user within the EZPAY application.
+
 *
-* @author HCL
-* @version 1.0
+
+* The entity is mapped to the USERS_TAB table and stores
+
+* user-related information required for:
+
+*
+
+* - User Registration
+
+* - User Authentication
+
+* - OTP Verification
+
+* - Profile Management
+
+* - Account Activation
+
+* - Dashboard Operations
+
+*
+
+* User Information Includes:
+
+* - Personal Details
+
+* - Contact Information
+
+* - Login Credentials
+
+* - Role Information
+
+* - Verification Details
+
+* - Account Status
+
+*
+
+* ============================================================================
+
 */
+
 @Entity
+
 @Table(name = "users_tab")
+
 public class UserEntity {
- 
+
+
     /**
-     * Unique User ID generated for each user.
-     * Primary key of USERS_TAB table.
+
+     * Unique User Identifier.
+
+     *
+
+     * Primary Key of USERS_TAB table.
+
      */
+
     @Id
+
     @Column(name = "user_id")
+
     private String userId;
- 
+
+
     /**
-     * Full name of the user.
+
+     * Full Name of the User.
+
      */
+
     @Column(name = "user_name")
+
     private String userName;
- 
+
+
     /**
-     * Date of birth of the user.
+
+     * User Date of Birth.
+
      */
+
     @Column(name = "user_dob")
+
     private LocalDate userDOB;
- 
+
+
     /**
-     * Gender of the user.
+
+     * User Gender.
+
      */
+
     @Column(name = "gender")
+
     private String gender;
- 
+
+
     /**
-     * Email address of the user.
-     * Used for login and OTP verification.
+
+     * User Email Address.
+
+     *
+
+     * Used for:
+
+     * - Login
+
+     * - Account Verification
+
+     * - OTP Verification
+
+     * - Notifications
+
      */
+
     @Column(name = "user_email")
+
     private String userEmail;
- 
+
+
     /**
-     * Mobile number of the user.
+
+     * Registered Mobile Number.
+
      */
+
     @Column(name = "mobile_num")
+
     private String mobileNum;
- 
+
+
     /**
-     * Residential address of the user.
+
+     * Residential Address of User.
+
      */
+
     @Column(name = "address")
+
     private String address;
- 
+
+
     /**
-     * Encrypted password of the user.
+
+     * Encrypted User Password.
+
      */
+
     @Column(name = "user_password")
+
     private String userPassword;
- 
+
+
     /**
-     * Date on which the user registered.
+
+     * User Registration Date.
+
      */
+
     @Column(name = "registration_date")
+
     private LocalDate registrationDate;
- 
+
+
     /**
-     * Role assigned to the user.
-     * Example: USER, ADMIN
+
+     * User Role.
+
+     *
+
+     * Examples:
+
+     * - USER
+
+     * - ADMIN
+
      */
+
     @Column(name = "role")
+
     private String role;
- 
+
+
     /**
-     * One Time Password generated for user verification.
+
+     * One Time Password (OTP)
+
+     * used for verification processes.
+
      */
+
     @Column(name = "otp")
+
     private String otp;
- 
+
+
     /**
-     * Indicates whether the user account is verified.
-     * true = Verified
-     * false = Not Verified
+
+     * User Verification Status.
+
+     *
+
+     * true  -> Verified
+
+     * false -> Not Verified
+
      */
+
     @Column(name = "verified")
+
     private boolean verified;
- 
+
+
     /**
-     * Indicates whether the account is active.
-     * true = Active
-     * false = Inactive
+
+     * User Account Status.
+
+     *
+
+     * true  -> Active
+
+     * false -> Blocked / Inactive
+
      */
+
     @Column(name = "isActive")
+
     private boolean isActive;
- 
+
+
     /**
-     * Default constructor.
+
+     * Default Constructor.
+
      */
+
     public UserEntity() {
+
     }
- 
+
+
     /**
-     * Parameterized constructor used to create a UserEntity object.
+
+     * Parameterized Constructor.
+
      *
-     * @param userId            Unique User ID
-     * @param userName          User full name
-     * @param userDOB           User date of birth
-     * @param gender            User gender
-     * @param userEmail         User email address
-     * @param mobileNum         User mobile number
-     * @param address           User address
-     * @param userPassword      Encoded password
-     * @param registrationDate  Registration date
-     * @param role              User role
-     * @param otp               Generated OTP
-     * @param verified          Verification status
-     * @param isActive          Account status
+
+     * @param userId User Identifier
+
+     * @param userName User Name
+
+     * @param userDOB Date Of Birth
+
+     * @param gender Gender
+
+     * @param userEmail Email Address
+
+     * @param mobileNum Mobile Number
+
+     * @param address Address
+
+     * @param userPassword Encrypted Password
+
+     * @param registrationDate Registration Date
+
+     * @param role Role
+
+     * @param otp One Time Password
+
+     * @param verified Verification Status
+
+     * @param isActive Account Status
+
      */
-    public UserEntity(String userId, String userName, LocalDate userDOB, String gender,
-                      String userEmail, String mobileNum, String address,
-                      String userPassword, LocalDate registrationDate,
-                      String role, String otp, boolean verified, boolean isActive) {
+
+    public UserEntity(
+
+            String userId,
+
+            String userName,
+
+            LocalDate userDOB,
+
+            String gender,
+
+            String userEmail,
+
+            String mobileNum,
+
+            String address,
+
+            String userPassword,
+
+            LocalDate registrationDate,
+
+            String role,
+
+            String otp,
+
+            boolean verified,
+
+            boolean isActive) {
+
+
         super();
+
         this.userId = userId;
+
         this.userName = userName;
+
         this.userDOB = userDOB;
+
         this.gender = gender;
+
         this.userEmail = userEmail;
+
         this.mobileNum = mobileNum;
+
         this.address = address;
+
         this.userPassword = userPassword;
+
         this.registrationDate = registrationDate;
+
         this.role = role;
+
         this.otp = otp;
+
         this.verified = verified;
+
         this.isActive = isActive;
+
     }
- 
+
+
     /**
-     * Returns user ID.
+
+     * Retrieves User ID.
+
      *
-     * @return userId
+
+     * @return User Identifier
+
      */
+
     public String getUserId() {
+
         return userId;
+
     }
- 
+
+
     /**
-     * Sets user ID.
+
+     * Sets User ID.
+
      *
-     * @param userId User ID
+
+     * @param userId User Identifier
+
      */
+
     public void setUserId(String userId) {
+
         this.userId = userId;
+
     }
- 
+
+
     /**
-     * Returns user name.
+
+     * Retrieves User Name.
+
      *
-     * @return userName
+
+     * @return User Name
+
      */
+
     public String getUserName() {
+
         return userName;
+
     }
- 
+
+
     /**
-     * Sets user name.
+
+     * Sets User Name.
+
      *
-     * @param userName User name
+
+     * @param userName User Name
+
      */
+
     public void setUserName(String userName) {
+
         this.userName = userName;
+
     }
- 
+
+
     /**
-     * Returns user date of birth.
+
+     * Retrieves Date of Birth.
+
      *
-     * @return userDOB
+
+     * @return User Date of Birth
+
      */
+
     public LocalDate getUserDOB() {
+
         return userDOB;
+
     }
- 
+
+
     /**
-     * Sets user date of birth.
+
+     * Sets Date of Birth.
+
      *
-     * @param userDOB User date of birth
+
+     * @param userDOB User Date of Birth
+
      */
+
     public void setUserDOB(LocalDate userDOB) {
+
         this.userDOB = userDOB;
+
     }
- 
+
+
     /**
-     * Returns gender.
+
+     * Retrieves Gender.
+
      *
-     * @return gender
+
+     * @return User Gender
+
      */
+
     public String getGender() {
+
         return gender;
+
     }
- 
+
+
     /**
-     * Sets gender.
+
+     * Sets Gender.
+
      *
-     * @param gender User gender
+
+     * @param gender User Gender
+
      */
+
     public void setGender(String gender) {
+
         this.gender = gender;
+
     }
- 
+
+
     /**
-     * Returns email address.
+
+     * Retrieves Email Address.
+
      *
-     * @return userEmail
+
+     * @return User Email Address
+
      */
+
     public String getUserEmail() {
+
         return userEmail;
+
     }
- 
+
+
     /**
-     * Sets email address.
+
+     * Sets Email Address.
+
      *
-     * @param userEmail User email
+
+     * @param userEmail User Email Address
+
      */
+
     public void setUserEmail(String userEmail) {
+
         this.userEmail = userEmail;
+
     }
- 
+
+
     /**
-     * Returns mobile number.
+
+     * Retrieves Mobile Number.
+
      *
-     * @return mobileNum
+
+     * @return Mobile Number
+
      */
+
     public String getMobileNum() {
+
         return mobileNum;
+
     }
- 
+
+
     /**
-     * Sets mobile number.
+
+     * Sets Mobile Number.
+
      *
-     * @param mobileNum Mobile number
+
+     * @param mobileNum Mobile Number
+
      */
+
     public void setMobileNum(String mobileNum) {
+
         this.mobileNum = mobileNum;
+
     }
- 
+
+
     /**
-     * Returns user address.
+
+     * Retrieves Address.
+
      *
-     * @return address
+
+     * @return User Address
+
      */
+
     public String getAddress() {
+
         return address;
+
     }
- 
+
+
     /**
-     * Sets user address.
+
+     * Sets Address.
+
      *
-     * @param address User address
+
+     * @param address User Address
+
      */
+
     public void setAddress(String address) {
+
         this.address = address;
+
     }
- 
+
+
     /**
-     * Returns encoded password.
+
+     * Retrieves Encrypted Password.
+
      *
-     * @return userPassword
+
+     * @return Encoded Password
+
      */
+
     public String getUserPassword() {
+
         return userPassword;
+
     }
- 
+
+
     /**
-     * Sets encoded password.
+
+     * Sets Encrypted Password.
+
      *
-     * @param userPassword Encoded password
+
+     * @param userPassword Encoded Password
+
      */
+
     public void setUserPassword(String userPassword) {
+
         this.userPassword = userPassword;
+
     }
- 
+
+
     /**
-     * Returns registration date.
+
+     * Retrieves Registration Date.
+
      *
-     * @return registrationDate
+
+     * @return Registration Date
+
      */
+
     public LocalDate getRegistrationDate() {
+
         return registrationDate;
+
     }
- 
+
+
     /**
-     * Sets registration date.
+
+     * Sets Registration Date.
+
      *
-     * @param registrationDate Registration date
+
+     * @param registrationDate Registration Date
+
      */
+
     public void setRegistrationDate(LocalDate registrationDate) {
+
         this.registrationDate = registrationDate;
+
     }
- 
+
+
     /**
-     * Returns user role.
+
+     * Retrieves User Role.
+
      *
-     * @return role
+
+     * @return User Role
+
      */
+
     public String getRole() {
+
         return role;
+
     }
- 
+
+
     /**
-     * Sets user role.
+
+     * Sets User Role.
+
      *
-     * @param role User role
+
+     * @param role User Role
+
      */
+
     public void setRole(String role) {
+
         this.role = role;
+
     }
- 
+
+
     /**
-     * Returns OTP.
+
+     * Retrieves OTP.
+
      *
-     * @return otp
+
+     * @return One Time Password
+
      */
+
     public String getOtp() {
+
         return otp;
+
     }
- 
+
+
     /**
+
      * Sets OTP.
+
      *
-     * @param otp Generated OTP
+
+     * @param otp One Time Password
+
      */
+
     public void setOtp(String otp) {
+
         this.otp = otp;
+
     }
- 
+
+
     /**
-     * Returns verification status.
+
+     * Retrieves Verification Status.
+
      *
-     * @return verified
+
+     * @return Verification Status
+
      */
+
     public boolean getVerified() {
+
         return verified;
+
     }
- 
+
+
     /**
-     * Sets verification status.
+
+     * Sets Verification Status.
+
      *
-     * @param verified Verification status
+
+     * @param verified Verification Status
+
      */
+
     public void setVerified(boolean verified) {
+
         this.verified = verified;
+
     }
- 
+
+
     /**
-     * Returns account active status.
+
+     * Retrieves Account Status.
+
      *
-     * @return isActive
+
+     * @return Account Status
+
      */
+
     public boolean getIsActive() {
+
         return isActive;
+
     }
- 
+
+
     /**
-     * Sets account active status.
+
+     * Sets Account Status.
+
      *
-     * @param isActive Account status
+
+     * @param isActive Account Status
+
      */
+
     public void setIsActive(boolean isActive) {
+
         this.isActive = isActive;
+
     }
+
 }
  

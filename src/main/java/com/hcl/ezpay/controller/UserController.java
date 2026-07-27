@@ -1,185 +1,405 @@
 package com.hcl.ezpay.controller;
- 
+
+
 import java.util.List;
+
 import java.util.Map;
- 
+
+
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.http.ResponseEntity;
+
 import org.springframework.web.bind.annotation.*;
 
+
 import com.hcl.ezpay.dto.UserDashboardDto;
+
 import com.hcl.ezpay.entity.UserEntity;
+
 import com.hcl.ezpay.service.UserServiceImpl;
- 
+
+
 /**
-* REST Controller for handling user-related operations.
+
+* ============================================================================
+
+* User Controller
+
+* ============================================================================
+
 *
-* This controller exposes APIs for:
+
+* This controller handles all user-related operations
+
+* within the EZPAY application.
+
+*
+
+* Features:
+
 * - User Registration
+
 * - Registration OTP Verification
+
 * - User Login
+
 * - Login OTP Verification
+
 * - Forgot Password
+
 * - Password Reset
-* - Fetching User Information
+
+* - User Profile Management
+
+* - User Dashboard Information
+
+* - Retrieve All Users
+
 *
-* All requests are mapped under "/users".
+
+* This controller acts as the API layer between
+
+* frontend requests and user service business logic.
+
 *
-* @author HCL
-* @version 1.0
+
+* ============================================================================
+
 */
+
 @RestController
+
 @RequestMapping("/users")
+
 @CrossOrigin(origins = "http://localhost:4200")
+
 public class UserController {
- 
+
+
     /**
-     * Service layer used to perform user-related business operations.
+
+     * Service dependency responsible for
+
+     * handling all user-related business operations.
+
      */
+
     @Autowired
+
     private UserServiceImpl userService;
- 
+
+
     /**
-     * Registers a new user.
+
+     * =========================================================================
+
+     * User Registration
+
+     * =========================================================================
+
      *
-     * Endpoint:
-     * POST /users/register
+
+     * Registers a new user in the system.
+
      *
+
+     * Registration Process Includes:
+
+     * - User Validation
+
+     * - Password Encryption
+
+     * - OTP Generation
+
+     * - Email Verification Setup
+
+     *
+
      * @param user User registration details
-     * @return true if registration is successful,
-     *         otherwise false
+
+     * @return Registration status
+
      */
+
     @PostMapping("/register")
-    public ResponseEntity<Boolean> createUser(@RequestBody UserEntity user) {
-        return ResponseEntity.ok(userService.registerUser(user));
+
+    public ResponseEntity<Boolean> createUser(
+
+            @RequestBody UserEntity user) {
+
+
+        return ResponseEntity.ok(
+
+                userService.registerUser(user));
+
     }
- 
+
+
     /**
-     * Authenticates user credentials and sends OTP.
+
+     * =========================================================================
+
+     * User Login
+
+     * =========================================================================
+
      *
-     * Endpoint:
-     * POST /users/login
+
+     * Authenticates the user using
+
+     * email and password credentials.
+
      *
-     * Request Body:
-     * {
-     *   "email":"user@gmail.com",
-     *   "password":"password123"
-     * }
+
+     * Validation Includes:
+
+     * - Email Verification
+
+     * - Password Verification
+
+     * - Account Status Validation
+
      *
-     * @param data Request body containing email and password
+
+     * @param data Login credentials
+
      * @return Login status message
+
      */
+
     @PostMapping("/login")
-    public String login(@RequestBody Map<String, String> data) {
- 
+
+    public String login(
+
+            @RequestBody Map<String, String> data) {
+
+
         String email = data.get("email");
+
         String password = data.get("password");
- 
+
+
         return userService.login(email, password);
+
     }
- 
+
+
     /**
-     * Verifies OTP during user registration.
+
+     * =========================================================================
+
+     * Registration OTP Verification
+
+     * =========================================================================
+
      *
-     * Endpoint:
-     * POST /users/registrationVerify
+
+     * Verifies OTP generated during
+
+     * user registration.
+
      *
-     * Request Body:
-     * {
-     *   "email":"user@gmail.com",
-     *   "otp":"123456"
-     * }
+
+     * Upon successful verification:
+
+     * - User account becomes active
+
+     * - Registration process completes
+
      *
-     * @param data Request body containing email and OTP
+
+     * @param data Email and OTP details
+
      * @return Verification status message
+
      */
+
     @PostMapping("/registrationVerify")
+
     public String registrationVerifyOtp(
+
             @RequestBody Map<String, String> data) {
- 
+
+
         String email = data.get("email");
+
         String otp = data.get("otp");
- 
+
+
         return userService.registrationVerify(email, otp);
+
     }
- 
+
+
     /**
-     * Verifies OTP generated during login.
+
+     * =========================================================================
+
+     * Login OTP Verification
+
+     * =========================================================================
+
      *
-     * Endpoint:
-     * POST /users/loginVerify
+
+     * Verifies OTP generated during
+
+     * user login authentication.
+
      *
-     * Request Body:
-     * {
-     *   "email":"user@gmail.com",
-     *   "otp":"123456"
-     * }
-     *
-     * @param data Request body containing email and OTP
+
+     * @param data Email and OTP details
+
      * @return Verification status message
+
      */
+
     @PostMapping("/loginVerify")
+
     public String loginVerifyOtp(
+
             @RequestBody Map<String, String> data) {
- 
+
+
         String email = data.get("email");
+
         String otp = data.get("otp");
- 
+
+
         return userService.loginVerify(email, otp);
+
     }
- 
+
+
     /**
-     * Sends OTP for forgot password process.
+
+     * =========================================================================
+
+     * Forgot Password
+
+     * =========================================================================
+
      *
-     * Endpoint:
-     * POST /users/forgotPassword
+
+     * Initiates forgot password process
+
+     * by sending an OTP to the user's
+
+     * registered email address.
+
      *
-     * Request Body:
-     * {
-     *   "email":"user@gmail.com"
-     * }
-     *
-     * @param data Request body containing email
+
+     * @param data Email information
+
      * @return Status message
+
      */
+
     @PostMapping("/forgotPassword")
+
     public String forgotPassword(
+
             @RequestBody Map<String, String> data) {
- 
-        return userService.forgotPassword(data.get("email"));
+
+
+        return userService.forgotPassword(
+
+                data.get("email"));
+
     }
- 
+
+
     /**
-     * Verifies OTP and resets the user's password.
+
+     * =========================================================================
+
+     * Verify OTP And Reset Password
+
+     * =========================================================================
+
      *
-     * Endpoint:
-     * POST /users/verifyOtpAndResetPassword
+
+     * Verifies OTP and resets the user's
+
+     * account password.
+
      *
-     * Request Body:
-     * {
-     *   "email":"user@gmail.com",
-     *   "otp":"123456",
-     *   "newPassword":"NewPassword123"
-     * }
+
+     * Validation Includes:
+
+     * - Email Verification
+
+     * - OTP Verification
+
+     * - Password Update
+
      *
-     * @param data Request body containing email,
-     *             OTP, and new password
+
+     * @param data Email, OTP, and New Password
+
      * @return Password reset status message
+
      */
+
     @PostMapping("/verifyOtpAndResetPassword")
+
     public String verifyOtpAndResetPassword(
+
             @RequestBody Map<String, String> data) {
- 
+
+
         String email = data.get("email");
+
         String otp = data.get("otp");
+
         String newPassword = data.get("newPassword");
- 
+
+
         return userService.verifyOtpAndResetPassword(
+
                 email,
+
                 otp,
+
                 newPassword);
+
     }
-    
+
+
+    /**
+
+     * =========================================================================
+
+     * Get User Profile
+
+     * =========================================================================
+
+     *
+
+     * Retrieves complete profile information
+
+     * for the specified user.
+
+     *
+
+     * Profile Details Include:
+
+     * - Personal Information
+
+     * - Contact Details
+
+     * - Profile Image
+
+     * - User Identification Details
+
+     *
+
+     * @param email User Email Address
+
+     * @return User profile information
+
+     */
+
     @GetMapping("/profile")
 
     public ResponseEntity<UserEntity> getProfile(
@@ -192,8 +412,38 @@ public class UserController {
                 userService.getProfile(email));
 
     }
-    
-    
+
+
+    /**
+
+     * =========================================================================
+
+     * Update User Profile
+
+     * =========================================================================
+
+     *
+
+     * Updates editable user profile details.
+
+     *
+
+     * Editable Fields Include:
+
+     * - User Name
+
+     * - Mobile Number
+
+     * - Address
+
+     *
+
+     * @param user Updated profile information
+
+     * @return Status message
+
+     */
+
     @PutMapping("/update-profile")
 
     public ResponseEntity<String> updateProfile(
@@ -206,28 +456,92 @@ public class UserController {
                 userService.updateProfile(user));
 
     }
-     
+
+
+    /**
+
+     * =========================================================================
+
+     * Get User Dashboard
+
+     * =========================================================================
+
+     *
+
+     * Retrieves dashboard information
+
+     * associated with the logged-in user.
+
+     *
+
+     * Dashboard Information Includes:
+
+     * - Account Balance
+
+     * - Recent Activities
+
+     * - Total Transactions
+
+     * - User Statistics
+
+     *
+
+     * @param email User Email Address
+
+     * @return User dashboard information
+
+     */
+
     @GetMapping("/{email}")
 
-    public UserDashboardDto getDashboard(@PathVariable String email) {
+    public UserDashboardDto getDashboard(
+
+            @PathVariable String email) {
 
 
         return userService.getUserDashboard(email);
 
     }
-     
- 
+
+
     /**
-     * Retrieves all registered users.
+
+     * =========================================================================
+
+     * Get All Users
+
+     * =========================================================================
+
      *
-     * Endpoint:
-     * GET /users
+
+     * Retrieves all users available
+
+     * within the EZPAY application.
+
      *
-     * @return List of all users
+
+     * Mainly used for:
+
+     * - Administration
+
+     * - Reporting
+
+     * - User Management
+
+     *
+
+     * @return List of all registered users
+
      */
+
     @GetMapping
+
     public List<UserEntity> getUers() {
+
+
         return userService.getAllUsers();
+
     }
+
 }
  

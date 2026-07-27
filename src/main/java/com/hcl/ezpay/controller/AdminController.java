@@ -16,6 +16,46 @@ import com.hcl.ezpay.entity.UserEntity;
 import com.hcl.ezpay.service.AdminService;
 
 
+/**
+
+* ============================================================================
+
+* Admin Controller
+
+* ============================================================================
+
+*
+
+* This controller handles all administrator operations
+
+* within the EZPAY application.
+
+*
+
+* Features:
+
+* - Dashboard Statistics
+
+* - View All Users
+
+* - Activate Users
+
+* - Block Users
+
+* - Add Money To User Accounts
+
+*
+
+* Acts as the API layer between frontend requests
+
+* and admin service operations.
+
+*
+
+* ============================================================================
+
+*/
+
 @RestController
 
 @RequestMapping("/admin")
@@ -25,10 +65,52 @@ import com.hcl.ezpay.service.AdminService;
 public class AdminController {
 
 
+    /**
+
+     * Service dependency responsible for
+
+     * handling all admin related business logic.
+
+     */
+
     @Autowired
 
     private AdminService adminService;
 
+
+    /**
+
+     * =========================================================================
+
+     * Get Dashboard Information
+
+     * =========================================================================
+
+     *
+
+     * Retrieves dashboard statistics for
+
+     * the Administrator Dashboard.
+
+     *
+
+     * Dashboard Information Includes:
+
+     * - Total Users
+
+     * - Total Accounts
+
+     * - Total Active Users
+
+     * - Total Blocked Users
+
+     * - Total Transactions
+
+     *
+
+     * @return AdminDashboardDto containing dashboard statistics
+
+     */
 
     @GetMapping("/dashboard")
 
@@ -41,6 +123,28 @@ public class AdminController {
     }
 
 
+    /**
+
+     * =========================================================================
+
+     * Get All Users
+
+     * =========================================================================
+
+     *
+
+     * Retrieves all users available in the system.
+
+     *
+
+     * Used by the Admin User Management page.
+
+     *
+
+     * @return List of registered users
+
+     */
+
     @GetMapping("/users")
 
     public List<UserEntity> getAllUsers() {
@@ -51,6 +155,26 @@ public class AdminController {
 
     }
 
+
+    /**
+
+     * =========================================================================
+
+     * Activate User
+
+     * =========================================================================
+
+     *
+
+     * Activates a blocked user account.
+
+     *
+
+     * @param userId Unique User ID
+
+     * @return Status message
+
+     */
 
     @PutMapping("/activate/{userId}")
 
@@ -65,6 +189,26 @@ public class AdminController {
     }
 
 
+    /**
+
+     * =========================================================================
+
+     * Block User
+
+     * =========================================================================
+
+     *
+
+     * Blocks an active user account.
+
+     *
+
+     * @param userId Unique User ID
+
+     * @return Status message
+
+     */
+
     @PutMapping("/block/{userId}")
 
     public String blockUser(
@@ -77,6 +221,36 @@ public class AdminController {
 
     }
 
+
+    /**
+
+     * =========================================================================
+
+     * Add Amount
+
+     * =========================================================================
+
+     *
+
+     * Credits money into a user's account.
+
+     *
+
+     * Used by administrator for testing,
+
+     * account maintenance, and balance updates.
+
+     *
+
+     * @param userId User Identifier
+
+     * @param amount Amount To Be Added
+
+     *
+
+     * @return Status message
+
+     */
 
     @PostMapping("/addAmount")
 

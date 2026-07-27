@@ -4,181 +4,645 @@ package com.hcl.ezpay.dto;
 import java.time.LocalDateTime;
 
 
+/**
+
+* ============================================================================
+
+* Transaction DTO
+
+* ============================================================================
+
+*
+
+* This Data Transfer Object (DTO) is used to transfer
+
+* transaction-related information between the backend
+
+* service layer and frontend transaction modules.
+
+*
+
+* Transaction Information Includes:
+
+* - Transaction Details
+
+* - Sender Information
+
+* - Receiver Information
+
+* - Account Information
+
+* - UPI Information
+
+* - Payment Method
+
+* - Transaction Status
+
+* - Transaction Timestamp
+
+*
+
+* This DTO is primarily used for:
+
+* - Transaction History Page
+
+* - User Dashboard
+
+* - Transaction Reports
+
+*
+
+* ============================================================================
+
+*/
+
 public class TransactionDTO {
 
+
+    /**
+
+     * Unique Transaction Identifier.
+
+     */
 
     private String transactionId;
 
 
+    /**
+
+     * Transaction Amount.
+
+     */
+
     private Double amount;
 
+
+    /**
+
+     * Transaction Type.
+
+     *
+
+     * Examples:
+
+     * - CREDIT
+
+     * - DEBIT
+
+     */
 
     private String transactionType;
 
 
+    /**
+
+     * Current Transaction Status.
+
+     *
+
+     * Examples:
+
+     * - SUCCESS
+
+     * - FAILED
+
+     * - PENDING
+
+     */
+
     private String status;
 
+
+    /**
+
+     * Payment Method Used.
+
+     *
+
+     * Examples:
+
+     * - UPI
+
+     * - BANK_TRANSFER
+
+     */
 
     private String paymentMethod;
 
 
+    /**
+
+     * Sender User Name.
+
+     */
+
     private String senderName;
 
+
+    /**
+
+     * Receiver User Name.
+
+     */
 
     private String receiverName;
 
 
+    /**
+
+     * Sender Account Number.
+
+     */
+
     private Long senderAccountNumber;
 
+
+    /**
+
+     * Receiver Account Number.
+
+     */
 
     private Long receiverAccountNumber;
 
 
+    /**
+
+     * Sender UPI ID.
+
+     */
+
     private String senderUpiId;
 
+
+    /**
+
+     * Receiver UPI ID.
+
+     */
 
     private String receiverUpiId;
 
 
+    /**
+
+     * Additional Transaction Remarks.
+
+     */
+
     private String remarks;
 
+
+    /**
+
+     * Date and Time when the transaction occurred.
+
+     */
 
     private LocalDateTime paymentTime;
 
 
-	public String getTransactionId() {
-		return transactionId;
-	}
+    /**
+
+     * Retrieves Transaction ID.
+
+     *
+
+     * @return Transaction Identifier
+
+     */
+
+    public String getTransactionId() {
+
+        return transactionId;
+
+    }
 
 
-	public void setTransactionId(String transactionId) {
-		this.transactionId = transactionId;
-	}
+    /**
+
+     * Sets Transaction ID.
+
+     *
+
+     * @param transactionId Transaction Identifier
+
+     */
+
+    public void setTransactionId(String transactionId) {
+
+        this.transactionId = transactionId;
+
+    }
 
 
-	public Double getAmount() {
-		return amount;
-	}
+    /**
+
+     * Retrieves Transaction Amount.
+
+     *
+
+     * @return Transaction Amount
+
+     */
+
+    public Double getAmount() {
+
+        return amount;
+
+    }
 
 
-	public void setAmount(Double amount) {
-		this.amount = amount;
-	}
+    /**
+
+     * Sets Transaction Amount.
+
+     *
+
+     * @param amount Transaction Amount
+
+     */
+
+    public void setAmount(Double amount) {
+
+        this.amount = amount;
+
+    }
 
 
-	public String getTransactionType() {
-		return transactionType;
-	}
+    /**
+
+     * Retrieves Transaction Type.
+
+     *
+
+     * @return Transaction Type
+
+     */
+
+    public String getTransactionType() {
+
+        return transactionType;
+
+    }
 
 
-	public void setTransactionType(String transactionType) {
-		this.transactionType = transactionType;
-	}
+    /**
+
+     * Sets Transaction Type.
+
+     *
+
+     * @param transactionType Transaction Type
+
+     */
+
+    public void setTransactionType(String transactionType) {
+
+        this.transactionType = transactionType;
+
+    }
 
 
-	public String getStatus() {
-		return status;
-	}
+    /**
+
+     * Retrieves Transaction Status.
+
+     *
+
+     * @return Transaction Status
+
+     */
+
+    public String getStatus() {
+
+        return status;
+
+    }
 
 
-	public void setStatus(String status) {
-		this.status = status;
-	}
+    /**
+
+     * Sets Transaction Status.
+
+     *
+
+     * @param status Transaction Status
+
+     */
+
+    public void setStatus(String status) {
+
+        this.status = status;
+
+    }
 
 
-	public String getPaymentMethod() {
-		return paymentMethod;
-	}
+    /**
+
+     * Retrieves Payment Method.
+
+     *
+
+     * @return Payment Method
+
+     */
+
+    public String getPaymentMethod() {
+
+        return paymentMethod;
+
+    }
 
 
-	public void setPaymentMethod(String paymentMethod) {
-		this.paymentMethod = paymentMethod;
-	}
+    /**
+
+     * Sets Payment Method.
+
+     *
+
+     * @param paymentMethod Payment Method
+
+     */
+
+    public void setPaymentMethod(String paymentMethod) {
+
+        this.paymentMethod = paymentMethod;
+
+    }
 
 
-	public String getSenderName() {
-		return senderName;
-	}
+    /**
+
+     * Retrieves Sender Name.
+
+     *
+
+     * @return Sender Name
+
+     */
+
+    public String getSenderName() {
+
+        return senderName;
+
+    }
 
 
-	public void setSenderName(String senderName) {
-		this.senderName = senderName;
-	}
+    /**
+
+     * Sets Sender Name.
+
+     *
+
+     * @param senderName Sender Name
+
+     */
+
+    public void setSenderName(String senderName) {
+
+        this.senderName = senderName;
+
+    }
 
 
-	public String getReceiverName() {
-		return receiverName;
-	}
+    /**
+
+     * Retrieves Receiver Name.
+
+     *
+
+     * @return Receiver Name
+
+     */
+
+    public String getReceiverName() {
+
+        return receiverName;
+
+    }
 
 
-	public void setReceiverName(String receiverName) {
-		this.receiverName = receiverName;
-	}
+    /**
+
+     * Sets Receiver Name.
+
+     *
+
+     * @param receiverName Receiver Name
+
+     */
+
+    public void setReceiverName(String receiverName) {
+
+        this.receiverName = receiverName;
+
+    }
 
 
-	public Long getSenderAccountNumber() {
-		return senderAccountNumber;
-	}
+    /**
+
+     * Retrieves Sender Account Number.
+
+     *
+
+     * @return Sender Account Number
+
+     */
+
+    public Long getSenderAccountNumber() {
+
+        return senderAccountNumber;
+
+    }
 
 
-	public void setSenderAccountNumber(Long senderAccountNumber) {
-		this.senderAccountNumber = senderAccountNumber;
-	}
+    /**
+
+     * Sets Sender Account Number.
+
+     *
+
+     * @param senderAccountNumber Sender Account Number
+
+     */
+
+    public void setSenderAccountNumber(Long senderAccountNumber) {
+
+        this.senderAccountNumber = senderAccountNumber;
+
+    }
 
 
-	public Long getReceiverAccountNumber() {
-		return receiverAccountNumber;
-	}
+    /**
+
+     * Retrieves Receiver Account Number.
+
+     *
+
+     * @return Receiver Account Number
+
+     */
+
+    public Long getReceiverAccountNumber() {
+
+        return receiverAccountNumber;
+
+    }
 
 
-	public void setReceiverAccountNumber(Long receiverAccountNumber) {
-		this.receiverAccountNumber = receiverAccountNumber;
-	}
+    /**
+
+     * Sets Receiver Account Number.
+
+     *
+
+     * @param receiverAccountNumber Receiver Account Number
+
+     */
+
+    public void setReceiverAccountNumber(Long receiverAccountNumber) {
+
+        this.receiverAccountNumber = receiverAccountNumber;
+
+    }
 
 
-	public String getSenderUpiId() {
-		return senderUpiId;
-	}
+    /**
+
+     * Retrieves Sender UPI ID.
+
+     *
+
+     * @return Sender UPI ID
+
+     */
+
+    public String getSenderUpiId() {
+
+        return senderUpiId;
+
+    }
 
 
-	public void setSenderUpiId(String senderUpiId) {
-		this.senderUpiId = senderUpiId;
-	}
+    /**
+
+     * Sets Sender UPI ID.
+
+     *
+
+     * @param senderUpiId Sender UPI ID
+
+     */
+
+    public void setSenderUpiId(String senderUpiId) {
+
+        this.senderUpiId = senderUpiId;
+
+    }
 
 
-	public String getReceiverUpiId() {
-		return receiverUpiId;
-	}
+    /**
+
+     * Retrieves Receiver UPI ID.
+
+     *
+
+     * @return Receiver UPI ID
+
+     */
+
+    public String getReceiverUpiId() {
+
+        return receiverUpiId;
+
+    }
 
 
-	public void setReceiverUpiId(String receiverUpiId) {
-		this.receiverUpiId = receiverUpiId;
-	}
+    /**
+
+     * Sets Receiver UPI ID.
+
+     *
+
+     * @param receiverUpiId Receiver UPI ID
+
+     */
+
+    public void setReceiverUpiId(String receiverUpiId) {
+
+        this.receiverUpiId = receiverUpiId;
+
+    }
 
 
-	public String getRemarks() {
-		return remarks;
-	}
+    /**
+
+     * Retrieves Transaction Remarks.
+
+     *
+
+     * @return Remarks
+
+     */
+
+    public String getRemarks() {
+
+        return remarks;
+
+    }
 
 
-	public void setRemarks(String remarks) {
-		this.remarks = remarks;
-	}
+    /**
+
+     * Sets Transaction Remarks.
+
+     *
+
+     * @param remarks Transaction Remarks
+
+     */
+
+    public void setRemarks(String remarks) {
+
+        this.remarks = remarks;
+
+    }
 
 
-	public LocalDateTime getPaymentTime() {
-		return paymentTime;
-	}
+    /**
+
+     * Retrieves Transaction Date and Time.
+
+     *
+
+     * @return Payment Timestamp
+
+     */
+
+    public LocalDateTime getPaymentTime() {
+
+        return paymentTime;
+
+    }
 
 
-	public void setPaymentTime(LocalDateTime paymentTime) {
-		this.paymentTime = paymentTime;
-	}
+    /**
 
+     * Sets Transaction Date and Time.
 
-    // getters setters
-    
-    
+     *
+
+     * @param paymentTime Payment Timestamp
+
+     */
+
+    public void setPaymentTime(LocalDateTime paymentTime) {
+
+        this.paymentTime = paymentTime;
+
+    }
+
 
 }
  

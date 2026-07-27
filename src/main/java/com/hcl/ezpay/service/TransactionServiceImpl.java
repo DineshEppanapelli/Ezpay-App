@@ -4,51 +4,248 @@ package com.hcl.ezpay.service;
 import java.time.LocalDateTime;
 
 import java.util.List;
+
 import java.util.Optional;
 
+
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.data.domain.Page;
+
 import org.springframework.data.domain.PageRequest;
+
 import org.springframework.stereotype.Service;
 
+
 import com.hcl.ezpay.dto.AdminTransactionDTO;
+
 import com.hcl.ezpay.dto.TransactionDTO;
+
 import com.hcl.ezpay.entity.BankAccountEntity;
+
 import com.hcl.ezpay.entity.TransactionEntity;
+
 import com.hcl.ezpay.entity.UserEntity;
+
 import com.hcl.ezpay.repository.BankAccountRepository;
+
 import com.hcl.ezpay.repository.TransactionRepository;
+
 import com.hcl.ezpay.repository.UserRepository;
 
+
+/**
+
+* ============================================================================
+
+* Transaction Service Implementation
+
+* ============================================================================
+
+*
+
+* This service implementation manages all transaction-related
+
+* business operations within the EZPAY Digital Banking Application.
+
+*
+
+* Responsibilities:
+
+* - Process Bank Transfers
+
+* - Process UPI Payments
+
+* - Maintain Transaction History
+
+* - Validate Account Credentials
+
+* - Update Account Balances
+
+* - Generate Transaction Records
+
+* - Send User Notifications
+
+* - Provide Transaction Reports
+
+*
+
+* The service ensures secure and reliable money transfer
+
+* operations while maintaining transaction audit trails.
+
+*
+
+* Supported Transaction Types:
+
+* - Bank Account Transfers
+
+* - UPI Transfers
+
+* - Credit Transactions
+
+* - Debit Transactions
+
+*
+
+* ============================================================================
+
+*/
 
 @Service
 
 public class TransactionServiceImpl implements TransactionService {
 
 
+    /**
+
+     * =========================================================================
+
+     * Transaction Repository
+
+     * =========================================================================
+
+     *
+
+     * Repository used to perform transaction-related
+
+     * database operations.
+
+     */
+
     @Autowired
+
     private TransactionRepository transactionRepository;
-    
+
+
+    /**
+
+     * =========================================================================
+
+     * Bank Account Repository
+
+     * =========================================================================
+
+     *
+
+     * Repository used to access and manage
+
+     * customer bank account information.
+
+     */
+
     @Autowired
-	private BankAccountRepository bankAccountRepository;
-	
-	@Autowired
-	private UserRepository userRepository;
-	
-	@Autowired
-	private NotificationServiceImpl notificationService;
+
+    private BankAccountRepository bankAccountRepository;
+
+
+    /**
+
+     * =========================================================================
+
+     * User Repository
+
+     * =========================================================================
+
+     *
+
+     * Repository used to retrieve and manage
+
+     * user-related information.
+
+     */
+
+    @Autowired
+
+    private UserRepository userRepository;
+
+
+    /**
+
+     * =========================================================================
+
+     * Notification Service
+
+     * =========================================================================
+
+     *
+
+     * Service responsible for generating
+
+     * user notifications regarding transactions.
+
+     */
+
+    @Autowired
+
+    private NotificationServiceImpl notificationService;
+
+
+    /**
+
+     * =========================================================================
+
+     * Save Transaction
+
+     * =========================================================================
+
+     *
+
+     * Creates and stores a transaction record
+
+     * with a unique transaction ID and timestamp.
+
+     *
+
+     * @param transaction Transaction information
+
+     * @return Success message
+
+     */
 
     @Override
+
     public String saveTransaction(TransactionEntity transaction) {
 
 
         transaction.setTransactionId("TXN" + System.currentTimeMillis());
+
         transaction.setPaymentTime(LocalDateTime.now());
+
+
         transactionRepository.save(transaction);
+
+
         return "Transaction Saved Successfully";
 
     }
 
+
+    /**
+
+     * =========================================================================
+
+     * Get All Transactions
+
+     * =========================================================================
+
+     *
+
+     * Retrieves all transaction records from
+
+     * the database.
+
+     *
+
+     * Primarily used by administrators
+
+     * for monitoring and reporting.
+
+     *
+
+     * @return List of all transactions
+
+     */
 
     @Override
 
@@ -60,6 +257,28 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
 
+    /**
+
+     * =========================================================================
+
+     * Get Transactions By Account Number
+
+     * =========================================================================
+
+     *
+
+     * Retrieves all debit and credit transactions
+
+     * associated with a customer account.
+
+     *
+
+     * @param accountNumber Customer account number
+
+     * @return List of matching transactions
+
+     */
+
     @Override
 
     public List<TransactionEntity> getTransactionsByAccountNumber(
@@ -67,297 +286,848 @@ public class TransactionServiceImpl implements TransactionService {
             Long accountNumber) {
 
 
-        return transactionRepository.findBySendersAccountNumberOrReciversAccountNumber(accountNumber, accountNumber);
+        return transactionRepository
+
+                .findBySendersAccountNumberOrReciversAccountNumber(
+
+                        accountNumber,
+
+                        accountNumber);
 
     }
-    
-    public String sendMoneyByBankTransfer(String email,long accountNum,String ifscCode,double amount,long pin) {
-		Optional<UserEntity> optionalUser = userRepository.findByUserEmail(email);
-	    UserEntity user = optionalUser.orElse(null);
-	     if (user == null) {
-           return "Entered email doesn't exist";
+
+
+    /**
+
+     * =========================================================================
+
+     * Send Money By Bank Transfer
+
+     * =========================================================================
+
+     *
+
+     * Performs an account-to-account money transfer
+
+     * using account number and IFSC code.
+
+     *
+
+     * Validation Includes:
+
+     * - User Verification
+
+     * - Account Verification
+
+     * - Transaction PIN Validation
+
+     * - Balance Verification
+
+     * - Self Transfer Validation
+
+     *
+
+     * Transaction Outcome:
+
+     * - Updates balances
+
+     * - Creates transaction record
+
+     * - Sends notifications
+
+     *
+
+     * @param email Customer email
+
+     * @param accountNum Receiver account number
+
+     * @param ifscCode Receiver IFSC code
+
+     * @param amount Transfer amount
+
+     * @param pin Transaction PIN
+
+     * @return Transaction status message
+
+     */
+
+    @Override
+
+    public String sendMoneyByBankTransfer(
+
+            String email,
+
+            long accountNum,
+
+            String ifscCode,
+
+            double amount,
+
+            long pin) {
+
+
+        Optional<UserEntity> optionalUser =
+
+                userRepository.findByUserEmail(email);
+
+
+        UserEntity user = optionalUser.orElse(null);
+
+
+        if (user == null) {
+
+            return "Entered email doesn't exist";
+
         }
-	     Optional<BankAccountEntity> optionalSendersBankData=bankAccountRepository.findByUserId(user.getUserId());
-	     BankAccountEntity sendersBankData=optionalSendersBankData.orElse(null);
-	     
-	     Optional<BankAccountEntity> optionalReciversBankData=bankAccountRepository.findByAccountNumberAndIfscCode(accountNum,ifscCode);
-	     BankAccountEntity reciversBankData=optionalReciversBankData.orElse(null);
-	     
-	     TransactionEntity transaction=new TransactionEntity();
-	     
-	     if (sendersBankData == null) {
-           return "User Didn't have Account";
+
+
+        Optional<BankAccountEntity> optionalSendersBankData =
+
+                bankAccountRepository.findByUserId(user.getUserId());
+
+
+        BankAccountEntity sendersBankData =
+
+                optionalSendersBankData.orElse(null);
+
+
+        Optional<BankAccountEntity> optionalReciversBankData =
+
+                bankAccountRepository
+
+                        .findByAccountNumberAndIfscCode(
+
+                                accountNum,
+
+                                ifscCode);
+
+
+        BankAccountEntity reciversBankData =
+
+                optionalReciversBankData.orElse(null);
+
+
+        TransactionEntity transaction =
+
+                new TransactionEntity();
+
+
+        if (sendersBankData == null) {
+
+            return "User Didn't have Account";
+
         }
-	     if (sendersBankData.getPin()!=pin) {
-	    	 return "Entered Pin is Invalid";
-	    	 
-	     }
-	    if(reciversBankData!=null) {
-	    	
-	    	transaction.setSendersAccountNumber(sendersBankData.getAccountNumber());
-		    transaction.setReciversAccountNumber(reciversBankData.getAccountNumber());
-		    transaction.setSendersName(sendersBankData.getUserName());
-		    transaction.setReciversName(reciversBankData.getUserName());
-		    transaction.setPaymentMethod("Bank Transfer");
-		    transaction.setTransactionType("TRANSFERED");
-		    transaction.setAmount(amount);
-		    transaction.setSenderUpiId(sendersBankData.getUpiId());
-		    transaction.setReciversUpiId(reciversBankData.getUpiId());
-	    	if(amount>sendersBankData.getBalance()) {
-	    		transaction.setStatus("FAILED");
-	    		transaction.setRemarks("Insufficent Balance");
-	    		saveTransaction(transaction);
-	            notificationService.saveNotification(user.getUserId(), "Money Sent fail due to Insufficent Balance");
-	            notificationService.saveNotification(reciversBankData.getUserId(), "Money Recive fail due to Insufficent Balance");
 
-	    		return "Insufficent Balance";
-	    	}
-	    	else {
-	    		sendersBankData.setBalance(sendersBankData.getBalance()-amount);
-	    		reciversBankData.setBalance(reciversBankData.getBalance()+amount);
-			    bankAccountRepository.save(sendersBankData);
-			    bankAccountRepository.save(reciversBankData);
-			    transaction.setStatus("SUCESS");
-	    		transaction.setRemarks("PAYMENT TRANSFERED SUCESSFULLY");
-	    		saveTransaction(transaction);
-	            notificationService.saveNotification(user.getUserId(), "Money sent Sucessfully using Bank Transfer \nAmount:- ₹"+amount);
-	            notificationService.saveNotification(reciversBankData.getUserId(), "Money Recive Sucessfully using Bank Transfer \nAmount:- ₹"+amount);
 
-			    return "Money send Sucessfully Sucessfully";	
-	    	}
-	    }
-	    return "Invalid Credentials";
-	}
-	
-	
-	public String sendMoneyByupiId(String email,String upiId,double amount,long pin) {
-		Optional<UserEntity> optionalUser = userRepository.findByUserEmail(email);
-	    UserEntity user = optionalUser.orElse(null);
-	     if (user == null) {
-           return "Entered email doesn't exist";
+        if (sendersBankData.getPin() != pin) {
+
+            return "Entered Pin is Invalid";
+
         }
-	     Optional<BankAccountEntity> optionalSendersBankData=bankAccountRepository.findByUserId(user.getUserId());
-	     BankAccountEntity sendersBankData=optionalSendersBankData.orElse(null);
-	     
-	     Optional<BankAccountEntity> optionalReciversBankData=bankAccountRepository.findByUpiId(upiId);
-	     BankAccountEntity reciversBankData=optionalReciversBankData.orElse(null);
-	     
-	     
-	     
-	     TransactionEntity transaction=new TransactionEntity();
-	     
-	     if (sendersBankData == null) {
-           return "User Didn't have Account";
+
+
+        if (reciversBankData != null) {
+
+
+            if (sendersBankData.getAccountNumber()
+
+                    == reciversBankData.getAccountNumber()) {
+
+
+                return "Self Transfer Not Available";
+
+            }
+
+
+            transaction.setSendersAccountNumber(
+
+                    sendersBankData.getAccountNumber());
+
+
+            transaction.setReciversAccountNumber(
+
+                    reciversBankData.getAccountNumber());
+
+
+            transaction.setSendersName(
+
+                    sendersBankData.getUserName());
+
+
+            transaction.setReciversName(
+
+                    reciversBankData.getUserName());
+
+
+            transaction.setPaymentMethod(
+
+                    "Bank Transfer");
+
+
+            transaction.setTransactionType(
+
+                    "TRANSFERED");
+
+
+            transaction.setAmount(amount);
+
+
+            transaction.setSenderUpiId(
+
+                    sendersBankData.getUpiId());
+
+
+            transaction.setReciversUpiId(
+
+                    reciversBankData.getUpiId());
+
+
+            if (amount > sendersBankData.getBalance()) {
+
+
+                transaction.setStatus("FAILED");
+
+                transaction.setRemarks("Insufficent Balance");
+
+
+                saveTransaction(transaction);
+
+
+                notificationService.saveNotification(
+
+                        user.getUserId(),
+
+                        "Money Sent fail due to Insufficent Balance");
+
+
+                notificationService.saveNotification(
+
+                        reciversBankData.getUserId(),
+
+                        "Money Recive fail due to Insufficent Balance");
+
+
+                return "Insufficent Balance";
+
+            } else {
+
+
+                sendersBankData.setBalance(
+
+                        sendersBankData.getBalance() - amount);
+
+
+                reciversBankData.setBalance(
+
+                        reciversBankData.getBalance() + amount);
+
+
+                bankAccountRepository.save(
+
+                        sendersBankData);
+
+
+                bankAccountRepository.save(
+
+                        reciversBankData);
+
+
+                transaction.setStatus("SUCESS");
+
+                transaction.setRemarks(
+
+                        "PAYMENT TRANSFERED SUCESSFULLY");
+
+
+                saveTransaction(transaction);
+
+
+                notificationService.saveNotification(
+
+                        user.getUserId(),
+
+                        "Money sent Sucessfully using Bank Transfer \nAmount:- ₹"
+
+                                + amount);
+
+
+                notificationService.saveNotification(
+
+                        reciversBankData.getUserId(),
+
+                        "Money Recive Sucessfully using Bank Transfer \nAmount:- ₹"
+
+                                + amount);
+
+
+                return "Money send Sucessfully Sucessfully";
+
+            }
+
         }
-	    
-	     if (sendersBankData.getPin()!=pin) {
-	    	 return "Entered Pin is Invalid";
-	    	 
-	     }
-	    
-	    if(reciversBankData!=null) {
-	    	transaction.setSendersAccountNumber(sendersBankData.getAccountNumber());
-		    transaction.setReciversAccountNumber(reciversBankData.getAccountNumber());
-		    transaction.setSendersName(sendersBankData.getUserName());
-		    transaction.setReciversName(reciversBankData.getUserName());
-		    transaction.setPaymentMethod("UPI PAYMENT");
-		    transaction.setTransactionType("TRANSFERED");
-		    transaction.setAmount(amount);
-		    transaction.setSenderUpiId(sendersBankData.getUpiId());
-		    transaction.setReciversUpiId(reciversBankData.getUpiId());
-	    	if(amount>sendersBankData.getBalance()) {
-	    		transaction.setStatus("FAILED");
-	    		transaction.setRemarks("Insufficent Balance");
-	    		saveTransaction(transaction);
-	            notificationService.saveNotification(user.getUserId(), "Money Sent fail due to Insufficent Balance");
-	            notificationService.saveNotification(reciversBankData.getUserId(), "Money Recive fail due to Insufficent Balance");
 
-	    		return "Insufficent Balance";
-	    	}
-	    	else {
-	    		sendersBankData.setBalance(sendersBankData.getBalance()-amount);
-	    		reciversBankData.setBalance(reciversBankData.getBalance()+amount);
-			    bankAccountRepository.save(sendersBankData);
-			    bankAccountRepository.save(reciversBankData);
-			    transaction.setStatus("SUCESS");
-	    		transaction.setRemarks("PAYMENT TRANSFERED SUCESSFULLY");
-	    		saveTransaction(transaction);
-	            notificationService.saveNotification(user.getUserId(), "Money sent Sucessfully using UPI PAYMENT \nAmount:- ₹"+amount);
-	            notificationService.saveNotification(reciversBankData.getUserId(), "Money Recive Sucessfully using UPI PAYMENT \nAmount:- ₹"+amount);
 
-			    return "Money send Sucessfully ";
-	    	}
-	    }
-	    return "Invalid Credentials";
-	}
-	
-	public Page<TransactionDTO> getUserTransactions(Long accountNumber,int page,int size){
+        return "Invalid Credentials";
 
+    }
 
-	    Page<TransactionEntity> transactions =
 
-	            transactionRepository.findBySendersAccountNumberOrReciversAccountNumberOrderByPaymentTimeDesc(
+    /**
 
-	                    accountNumber,
+     * =========================================================================
 
-	                    accountNumber,
+     * Send Money By UPI ID
 
-	                    PageRequest.of(page,size));
+     * =========================================================================
 
+     *
 
-	    return transactions.map(txn -> {
+     * Performs a money transfer using
 
+     * receiver UPI ID.
 
-	        TransactionDTO dto = new TransactionDTO();
+     *
 
+     * Validation Includes:
 
-	        dto.setTransactionId(txn.getTransactionId());
+     * - User Validation
 
-	        dto.setAmount(txn.getAmount());
+     * - UPI Verification
 
-	        dto.setStatus(txn.getStatus());
+     * - Transaction PIN Validation
 
-	        dto.setRemarks(txn.getRemarks());
+     * - Balance Verification
 
-	        dto.setPaymentMethod(txn.getPaymentMethod());
+     * - Self Transfer Validation
 
-	        dto.setPaymentTime(txn.getPaymentTime());
+     *
 
+     * Transaction Outcome:
 
-	        dto.setSenderName(txn.getSendersName());
+     * - Updates balances
 
-	        dto.setReceiverName(txn.getReciversName());
+     * - Creates transaction record
 
+     * - Sends notifications
 
-	        dto.setSenderAccountNumber(
+     *
 
-	                txn.getSendersAccountNumber());
+     * @param email Customer email
 
+     * @param upiId Receiver UPI ID
 
-	        dto.setReceiverAccountNumber(
+     * @param amount Transfer amount
 
-	                txn.getReciversAccountNumber());
+     * @param pin Transaction PIN
 
+     * @return Transaction status message
 
-	        dto.setSenderUpiId(txn.getSenderUpiId());
+     */
 
-	        dto.setReceiverUpiId(txn.getReciversUpiId());
+    @Override
 
+    public String sendMoneyByupiId(
 
-	        if(accountNumber.equals(
+            String email,
 
-	                txn.getSendersAccountNumber())) {
+            String upiId,
 
+            double amount,
 
-	            dto.setTransactionType("DEBIT");
+            long pin) {
 
-	        } else {
 
+        Optional<UserEntity> optionalUser =
 
-	            dto.setTransactionType("CREDIT");
+                userRepository.findByUserEmail(email);
 
-	        }
 
+        UserEntity user = optionalUser.orElse(null);
 
-	        return dto;
 
-	    });
+        if (user == null) {
 
-	}
-	 
-	
-	public Page<AdminTransactionDTO>
+            return "Entered email doesn't exist";
 
-	getAllTransactions(
+        }
 
-	        int page,
 
-	        int size) {
+        Optional<BankAccountEntity> optionalSendersBankData =
 
+                bankAccountRepository.findByUserId(
 
-	    Page<TransactionEntity> transactions =
+                        user.getUserId());
 
-	            transactionRepository
 
-	              .findAllByOrderByPaymentTimeDesc(
+        BankAccountEntity sendersBankData =
 
-	                     PageRequest.of(page,size));
+                optionalSendersBankData.orElse(null);
 
 
-	    return transactions.map(txn -> {
+        Optional<BankAccountEntity> optionalReciversBankData =
 
+                bankAccountRepository.findByUpiId(
 
-	        AdminTransactionDTO dto =
+                        upiId);
 
-	                new AdminTransactionDTO();
 
+        BankAccountEntity reciversBankData =
 
-	        dto.setTransactionId(
+                optionalReciversBankData.orElse(null);
 
-	                txn.getTransactionId());
 
+        TransactionEntity transaction =
 
-	        dto.setSenderName(
+                new TransactionEntity();
 
-	                txn.getSendersName());
 
+        if (sendersBankData == null) {
 
-	        dto.setReceiverName(
+            return "User Didn't have Account";
 
-	                txn.getReciversName());
+        }
 
 
-	        dto.setSenderUpiId(
+        if (sendersBankData.getPin() != pin) {
 
-	                txn.getSenderUpiId());
+            return "Entered Pin is Invalid";
 
+        }
 
-	        dto.setReceiverUpiId(
 
-	                txn.getReciversUpiId());
+        if (reciversBankData != null) {
 
 
-	        dto.setSenderAccountNumber(
+            if (sendersBankData.getAccountNumber()
 
-	                txn.getSendersAccountNumber());
+                    == reciversBankData.getAccountNumber()) {
 
 
-	        dto.setReceiverAccountNumber(
+                return "Self Transfer Not Available";
 
-	                txn.getReciversAccountNumber());
+            }
 
 
-	        dto.setAmount(
+            transaction.setSendersAccountNumber(
 
-	                txn.getAmount());
+                    sendersBankData.getAccountNumber());
 
 
-	        dto.setPaymentMethod(
+            transaction.setReciversAccountNumber(
 
-	                txn.getPaymentMethod());
+                    reciversBankData.getAccountNumber());
 
 
-	        dto.setStatus(
+            transaction.setSendersName(
 
-	                txn.getStatus());
+                    sendersBankData.getUserName());
 
 
-	        dto.setRemarks(
+            transaction.setReciversName(
 
-	                txn.getRemarks());
+                    reciversBankData.getUserName());
 
 
-	        dto.setPaymentTime(
+            transaction.setPaymentMethod(
 
-	                txn.getPaymentTime());
+                    "UPI PAYMENT");
 
 
-	        return dto;
+            transaction.setTransactionType(
 
-	    });
+                    "TRANSFERED");
 
-	}
-	 
+
+            transaction.setAmount(amount);
+
+
+            transaction.setSenderUpiId(
+
+                    sendersBankData.getUpiId());
+
+
+            transaction.setReciversUpiId(
+
+                    reciversBankData.getUpiId());
+
+
+            if (amount > sendersBankData.getBalance()) {
+
+
+                transaction.setStatus("FAILED");
+
+                transaction.setRemarks("Insufficent Balance");
+
+
+                saveTransaction(transaction);
+
+
+                notificationService.saveNotification(
+
+                        user.getUserId(),
+
+                        "Money Sent fail due to Insufficent Balance");
+
+
+                notificationService.saveNotification(
+
+                        reciversBankData.getUserId(),
+
+                        "Money Recive fail due to Insufficent Balance");
+
+
+                return "Insufficent Balance";
+
+            } else {
+
+
+                sendersBankData.setBalance(
+
+                        sendersBankData.getBalance() - amount);
+
+
+                reciversBankData.setBalance(
+
+                        reciversBankData.getBalance() + amount);
+
+
+                bankAccountRepository.save(
+
+                        sendersBankData);
+
+
+                bankAccountRepository.save(
+
+                        reciversBankData);
+
+
+                transaction.setStatus("SUCESS");
+
+
+                transaction.setRemarks(
+
+                        "PAYMENT TRANSFERED SUCESSFULLY");
+
+
+                saveTransaction(transaction);
+
+
+                notificationService.saveNotification(
+
+                        user.getUserId(),
+
+                        "Money sent Sucessfully using UPI PAYMENT \nAmount:- ₹"
+
+                                + amount);
+
+
+                notificationService.saveNotification(
+
+                        reciversBankData.getUserId(),
+
+                        "Money Recive Sucessfully using UPI PAYMENT \nAmount:- ₹"
+
+                                + amount);
+
+
+                return "Money send Sucessfully";
+
+            }
+
+        }
+
+
+        return "Invalid Credentials";
+
+    }
+
+
+    /**
+
+     * =========================================================================
+
+     * Get User Transactions
+
+     * =========================================================================
+
+     *
+
+     * Retrieves paginated transaction history
+
+     * for a specific customer account.
+
+     *
+
+     * Transactions are returned in descending
+
+     * order based on transaction time.
+
+     *
+
+     * Debit and credit indicators are calculated
+
+     * dynamically for display purposes.
+
+     *
+
+     * @param accountNumber Customer account number
+
+     * @param page Page number
+
+     * @param size Records per page
+
+     * @return Paginated Transaction DTO list
+
+     */
+
+    @Override
+
+    public Page<TransactionDTO> getUserTransactions(
+
+            Long accountNumber,
+
+            int page,
+
+            int size) {
+
+
+        Page<TransactionEntity> transactions =
+
+                transactionRepository
+
+                        .findBySendersAccountNumberOrReciversAccountNumberOrderByPaymentTimeDesc(
+
+                                accountNumber,
+
+                                accountNumber,
+
+                                PageRequest.of(page, size));
+
+
+        return transactions.map(txn -> {
+
+
+            TransactionDTO dto =
+
+                    new TransactionDTO();
+
+
+            dto.setTransactionId(
+
+                    txn.getTransactionId());
+
+
+            dto.setAmount(
+
+                    txn.getAmount());
+
+
+            dto.setStatus(
+
+                    txn.getStatus());
+
+
+            dto.setRemarks(
+
+                    txn.getRemarks());
+
+
+            dto.setPaymentMethod(
+
+                    txn.getPaymentMethod());
+
+
+            dto.setPaymentTime(
+
+                    txn.getPaymentTime());
+
+
+            dto.setSenderName(
+
+                    txn.getSendersName());
+
+
+            dto.setReceiverName(
+
+                    txn.getReciversName());
+
+
+            dto.setSenderAccountNumber(
+
+                    txn.getSendersAccountNumber());
+
+
+            dto.setReceiverAccountNumber(
+
+                    txn.getReciversAccountNumber());
+
+
+            dto.setSenderUpiId(
+
+                    txn.getSenderUpiId());
+
+
+            dto.setReceiverUpiId(
+
+                    txn.getReciversUpiId());
+
+
+            if (accountNumber.equals(
+
+                    txn.getSendersAccountNumber())) {
+
+
+                dto.setTransactionType("DEBIT");
+
+
+            } else {
+
+
+                dto.setTransactionType("CREDIT");
+
+            }
+
+
+            return dto;
+
+        });
+
+    }
+
+
+    /**
+
+     * =========================================================================
+
+     * Get All Transactions For Admin
+
+     * =========================================================================
+
+     *
+
+     * Retrieves paginated transaction records
+
+     * across the entire EZPAY application.
+
+     *
+
+     * Intended for:
+
+     * - Admin Dashboard
+
+     * - Audit Reports
+
+     * - Transaction Monitoring
+
+     * - Compliance Activities
+
+     *
+
+     * Transactions are sorted in descending
+
+     * order by payment time.
+
+     *
+
+     * @param page Page number
+
+     * @param size Records per page
+
+     * @return Paginated Admin Transaction DTO list
+
+     */
+
+    @Override
+
+    public Page<AdminTransactionDTO> getAllTransactions(
+
+            int page,
+
+            int size) {
+
+
+        Page<TransactionEntity> transactions =
+
+                transactionRepository
+
+                        .findAllByOrderByPaymentTimeDesc(
+
+                                PageRequest.of(page, size));
+
+
+        return transactions.map(txn -> {
+
+
+            AdminTransactionDTO dto =
+
+                    new AdminTransactionDTO();
+
+
+            dto.setTransactionId(
+
+                    txn.getTransactionId());
+
+
+            dto.setSenderName(
+
+                    txn.getSendersName());
+
+
+            dto.setReceiverName(
+
+                    txn.getReciversName());
+
+
+            dto.setSenderUpiId(
+
+                    txn.getSenderUpiId());
+
+
+            dto.setReceiverUpiId(
+
+                    txn.getReciversUpiId());
+
+
+            dto.setSenderAccountNumber(
+
+                    txn.getSendersAccountNumber());
+
+
+            dto.setReceiverAccountNumber(
+
+                    txn.getReciversAccountNumber());
+
+
+            dto.setAmount(
+
+                    txn.getAmount());
+
+
+            dto.setPaymentMethod(
+
+                    txn.getPaymentMethod());
+
+
+            dto.setStatus(
+
+                    txn.getStatus());
+
+
+            dto.setRemarks(
+
+                    txn.getRemarks());
+
+
+            dto.setPaymentTime(
+
+                    txn.getPaymentTime());
+
+
+            return dto;
+
+        });
+
+    }
 
 }
  
